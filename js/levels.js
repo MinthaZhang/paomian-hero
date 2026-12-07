@@ -201,16 +201,23 @@ const THEME = {
   // ---------- 主题 4：黑江教总坛 · 血空 ----------
   cult: {
     bgm: 'cult',
-    paint(len, plats) {
+    paint(len, plats, v) {
       const sky = mkCanvas(W, H), s = sky.getContext('2d');
-      gradV(s, 0, GROUND, ['#1a0208', '#4a0a18', '#8a1420', '#d4302a']);
+      gradV(s, 0, GROUND, v === 2 ? ['#0a0420', '#2a1060', '#6a1a8a', '#d48a2a'] : ['#1a0208', '#4a0a18', '#8a1420', '#d4302a']);
       const r = srnd(81);
       for (let i = 0; i < 14; i++) { s.fillStyle = 'rgba(20,0,6,.5)'; s.fillRect(r() * W | 0, 10 + (r() * 90 | 0), 40 + (r() * 80 | 0), 6 + (r() * 8 | 0)); }
-      // 天上的邪神之眼
-      s.fillStyle = '#12020a';
-      for (let k = 0; k < 9; k++) s.fillRect(204 + k * 9, 78 + ((k * 7) % 5) * 4, 5, 18 + ((k * 3) % 4) * 6);
-      disc(s, 240, 58, 32, '#12020a'); disc(s, 240, 58, 27, '#2a0612');
-      disc(s, 240, 58, 15, '#ff2d6f'); disc(s, 240, 58, 8, '#ffd24a'); disc(s, 240, 58, 3, '#12020a');
+      if (v === 2) { // 圣光中的巨大神圣萝卜
+        s.fillStyle = 'rgba(255,243,160,.10)'; for (let k = 0; k < 7; k++) s.fillRect(198 + k * 12, 0, 6, 130);
+        s.fillStyle = '#fff3d6'; s.fillRect(226, 40, 28, 70); s.fillRect(232, 110, 16, 10); s.fillRect(238, 120, 6, 6);
+        s.fillStyle = '#6bff7a'; s.fillRect(220, 22, 40, 20); s.fillRect(226, 8, 10, 18); s.fillRect(238, 2, 8, 22); s.fillRect(250, 10, 8, 16);
+        s.fillStyle = '#ffd24a'; s.fillRect(232, 60, 16, 3); s.fillRect(232, 74, 16, 3);
+      } else {
+        // 天上的邪神之眼
+        s.fillStyle = '#12020a';
+        for (let k = 0; k < 9; k++) s.fillRect(204 + k * 9, 78 + ((k * 7) % 5) * 4, 5, 18 + ((k * 3) % 4) * 6);
+        disc(s, 240, 58, 32, '#12020a'); disc(s, 240, 58, 27, '#2a0612');
+        disc(s, 240, 58, 15, '#ff2d6f'); disc(s, 240, 58, 8, '#ffd24a'); disc(s, 240, 58, 3, '#12020a');
+      }
       const far = paintSkyline(W + (len * 0.2 | 0) + 20, GROUND - 6, '#22060e', '#ff2d6f', 91, 30, 120, 0.08);
       const mw = W + (len * 0.5 | 0) + 40, mid = mkCanvas(mw, H), g = mid.getContext('2d'), r2 = srnd(101);
       const banners = ['黑江黑江', '教我飞翔', '邪神降临', '世界灭亡', '进群送鸡蛋', '信黑江', '得永生', '花构教主', '千秋万代', '一统江湖'];
@@ -232,6 +239,104 @@ const THEME = {
       }
       for (let lx = 90; lx < len; lx += 240) { n.fillStyle = '#6bff7a'; n.fillRect(lx, GROUND + 6, 8, 1); n.fillRect(lx + 3, GROUND + 3, 1, 8); }
       drawPlatforms(n, plats, '#3a2430', '#ff2d6f', '#1a0a14');
+      return { sky, far, mid, near, pf: 0.2, pm: 0.5 };
+    }
+  },
+  // 第二章终章：总坛 · 圣光变体
+  cult2: { bgm: 'cult', paint(len, plats) { return THEME.cult.paint(len, plats, 2); } },
+  // ---------- 主题 5：生化实验室 · 荧光 ----------
+  lab: {
+    bgm: 'lab',
+    paint(len, plats) {
+      const sky = mkCanvas(W, H), s = sky.getContext('2d');
+      gradV(s, 0, GROUND, ['#04121a', '#0a2a30', '#0f4a44', '#1a6a50']);
+      for (let i = 0; i < 10; i++) { s.fillStyle = 'rgba(122,252,255,.12)'; s.fillRect(18 + i * 48, 18, 26, 5); s.fillStyle = 'rgba(122,252,255,.05)'; s.fillRect(14 + i * 48, 23, 34, 60); }
+      const far = mkCanvas(W + (len * 0.2 | 0) + 20, H), f = far.getContext('2d'), rf = srnd(141);
+      for (let x = 10; x < far.width; x += 46 + (rf() * 20 | 0)) { // 标本罐
+        const h = 40 + (rf() * 50 | 0);
+        f.fillStyle = '#0b2a2e'; f.fillRect(x, GROUND - 12 - h, 26, h + 20);
+        f.fillStyle = '#124a44'; f.fillRect(x + 2, GROUND - 10 - h, 22, h);
+        f.fillStyle = rf() < 0.5 ? '#6bff7a' : '#7afcff'; f.globalAlpha = 0.5; f.fillRect(x + 4, GROUND - 8 - h * 0.6, 18, h * 0.6 - 2); f.globalAlpha = 1;
+        f.fillStyle = '#d6ffb0'; f.fillRect(x + 10, GROUND - 12 - h * 0.6 - rf() * 10, 3, 5);
+        f.fillStyle = '#2a6a66'; f.fillRect(x - 2, GROUND - 14 - h, 30, 4);
+      }
+      const mw = W + (len * 0.5 | 0) + 40, mid = mkCanvas(mw, H), g = mid.getContext('2d'), r = srnd(151);
+      const boards = ['E=mc²', 'f(x)=0', '挂科率99%', '黑江教义', '实验守则', '禁止明火', '样本0417', '培养皿'];
+      const cols = ['#6bff7a', '#7afcff', '#ff7a6a', '#ffd24a', '#c86bff'];
+      let x = -10, i = 0;
+      while (x < mw) {
+        const k = i % 3;
+        if (k === 0) { // 黑板
+          const bw = 110 + (r() * 40 | 0);
+          g.fillStyle = '#0d2a22'; g.fillRect(x, GROUND - 96, bw, 58);
+          g.fillStyle = '#8a5a36'; g.fillRect(x - 2, GROUND - 98, bw + 4, 3); g.fillRect(x - 2, GROUND - 38, bw + 4, 3);
+          g.drawImage(pixelText(boards[i % boards.length], 11, '#d6ffb0'), x + 6, GROUND - 88);
+          g.fillStyle = '#d6ffb0'; for (let q = 0; q < 3; q++) g.fillRect(x + 8, GROUND - 66 + q * 8, 30 + r() * 50, 1);
+          g.fillStyle = '#3a4a44'; g.fillRect(x + bw / 2 - 2, GROUND - 38, 4, 40);
+          x += bw + 16;
+        } else if (k === 1) { // 试剂柜
+          const bw = 70 + (r() * 30 | 0), bh = 90 + (r() * 30 | 0), y = GROUND - 8 - bh;
+          g.fillStyle = '#12343a'; g.fillRect(x, y, bw, bh + 20);
+          g.fillStyle = '#1d4a50'; g.fillRect(x, y, bw, 3);
+          for (let sy = y + 10; sy < GROUND - 24; sy += 22) {
+            g.fillStyle = '#0b2428'; g.fillRect(x + 4, sy, bw - 8, 16);
+            for (let bx = x + 7; bx < x + bw - 10; bx += 9) { g.fillStyle = cols[((bx * 3 + sy) | 0) % cols.length]; g.fillRect(bx, sy + 5, 5, 10); g.fillStyle = '#d6ffb0'; g.fillRect(bx + 1, sy + 3, 3, 2); }
+          }
+          x += bw + 12;
+        } else { // 通风橱
+          g.fillStyle = '#1a3a40'; g.fillRect(x, GROUND - 70, 60, 80); g.fillStyle = '#0a1e22'; g.fillRect(x + 6, GROUND - 62, 48, 40);
+          g.fillStyle = '#6bff7a'; g.globalAlpha = 0.35; g.fillRect(x + 10, GROUND - 30, 12, 8); g.fillRect(x + 28, GROUND - 34, 10, 12); g.globalAlpha = 1;
+          g.fillStyle = '#2a5a60'; g.fillRect(x, GROUND - 72, 60, 3);
+          x += 74;
+        }
+        i++;
+      }
+      const near = mkCanvas(len, H), n = near.getContext('2d'), r2 = srnd(161);
+      paintGround(n, len, '#3a8a80', '#0f2a2c', '#0a1e20', 20, 23);
+      for (let lx = 60; lx < len; lx += 170 + (r2() * 90 | 0)) { // 烧杯 / 管道
+        if (((lx / 50) | 0) % 2) { n.fillStyle = '#7afcff'; n.globalAlpha = 0.6; n.fillRect(lx, GROUND - 12, 8, 12); n.fillStyle = '#d6ffb0'; n.fillRect(lx + 1, GROUND - 9, 6, 6); n.globalAlpha = 1; n.fillStyle = '#2a5a60'; n.fillRect(lx + 9, GROUND - 20, 2, 20); n.fillRect(lx + 9, GROUND - 20, 10, 2); }
+        else { n.fillStyle = '#2a5a60'; n.fillRect(lx, GROUND - 30, 3, 30); n.fillRect(lx, GROUND - 30, 14, 3); n.fillStyle = '#6bff7a'; n.fillRect(lx + 12, GROUND - 27, 2, 2); }
+      }
+      drawPlatforms(n, plats, '#2a5a60', '#7afcff', '#12343a');
+      return {
+        sky, far, mid, near, pf: 0.2, pm: 0.5,
+        overlay(g2, cam, t) { // 荧光气泡
+          for (let k = 0; k < 10; k++) { const bx = (k * 67 + ((t * 14) | 0)) % W, by = GROUND - ((t * 20 + k * 37) % 200); g2.fillStyle = (k % 2) ? 'rgba(107,255,122,.55)' : 'rgba(122,252,255,.55)'; g2.fillRect(bx, by, 2, 2); }
+        }
+      };
+    }
+  },
+  // ---------- 主题 6：家长会 · 黄昏 ----------
+  plaza: {
+    bgm: 'plaza',
+    paint(len, plats) {
+      const sky = mkCanvas(W, H), s = sky.getContext('2d');
+      gradV(s, 0, GROUND, ['#2a1a4a', '#6a2a5a', '#c9583a', '#ffb86a']);
+      disc(s, 96, 122, 30, 'rgba(255,210,74,.2)'); disc(s, 96, 122, 20, '#ffd24a');
+      const far = paintSkyline(W + (len * 0.2 | 0) + 20, GROUND - 10, '#3a2048', '#ffd24a', 171, 30, 100, 0.25);
+      const mw = W + (len * 0.5 | 0) + 40, mid = mkCanvas(mw, H), g = mid.getContext('2d'), r = srnd(181);
+      const banners = ['热烈欢迎各位家长', '为了孩子的未来', '请保持安静', '家长会', '签到处', '年级前三', '别打孩子', '多鼓励'];
+      let x = -10, i = 0;
+      while (x < mw) {
+        const bw = 90 + (r() * 50 | 0), bh = 64 + (r() * 50 | 0), y = GROUND - 8 - bh;
+        g.fillStyle = '#4a2a3a'; g.fillRect(x, y, bw, bh + 20);
+        g.fillStyle = '#6a3a4a'; g.fillRect(x, y, bw, 3);
+        for (let wy = y + 26; wy < GROUND - 30; wy += 14) for (let wx = x + 8; wx < x + bw - 12; wx += 14) { const lit = r() < 0.6; g.fillStyle = lit ? '#ffd24a' : '#2a1626'; g.fillRect(wx, wy, 8, 9); }
+        g.fillStyle = '#2a1626'; g.fillRect(x + bw / 2 - 10, GROUND - 28, 20, 28);
+        if (i % 2 === 0) { const t = pixelText(banners[i % banners.length], 11, '#fff3d6'); g.fillStyle = '#e8443a'; g.fillRect(x + 6, y + 6, t.width + 4, 16); g.drawImage(t, x + 8, y + 8); }
+        for (let px = x + 6; px < x + bw - 8; px += 9) { // 家长剪影
+          const ph = 12 + ((px * 7) % 8);
+          g.fillStyle = ['#2a1626', '#3a2030', '#1a0e1a'][(px | 0) % 3]; g.fillRect(px, GROUND - ph, 6, ph); g.fillRect(px + 1, GROUND - ph - 4, 4, 4);
+        }
+        x += bw + 8 + (r() * 24 | 0); i++;
+      }
+      const near = mkCanvas(len, H), n = near.getContext('2d'), r2 = srnd(191);
+      paintGround(n, len, '#c98a5a', '#5a3a30', '#4a2e28', 20, 29);
+      for (let lx = 70; lx < len; lx += 210 + (r2() * 100 | 0)) { // 篮球架 / 音响
+        if (((lx / 50) | 0) % 2) { n.fillStyle = '#8a84a8'; n.fillRect(lx, GROUND - 46, 2, 46); n.fillRect(lx - 2, GROUND - 50, 16, 2); n.fillStyle = '#f6f3ea'; n.fillRect(lx + 8, GROUND - 44, 12, 9); n.fillStyle = '#e8443a'; n.fillRect(lx + 10, GROUND - 42, 8, 5); }
+        else { n.fillStyle = '#140c1c'; n.fillRect(lx, GROUND - 16, 12, 16); n.fillStyle = '#3a2a48'; n.fillRect(lx + 1, GROUND - 15, 10, 14); n.fillStyle = '#ffd24a'; n.fillRect(lx + 4, GROUND - 11, 4, 4); }
+      }
+      drawPlatforms(n, plats, '#8a5a36', '#ffb86a', '#5a3a22');
       return { sky, far, mid, near, pf: 0.2, pm: 0.5 };
     }
   }
@@ -265,8 +370,30 @@ const LEVELS = [
     num: '终章', name: '黑江教总坛', sub: '邪神祭坛 · 毁灭倒计时', theme: 'cult', len: 2900, boss: 'huagou',
     intro: [['旁白', '黑江教总坛。天空变成了红色。'], ['花构', '你来了，泡面。'], ['泡面', '你就是花构？'], ['花构', '叫我花构教主。世界是个巨大的草台班子，而我，要请真正的神来上班。'], ['泡面', '邪神来上班？加班费你给吗？'], ['花构', '少废话。献祭开始！']],
     bossIntro: [],
-    clear: [['花构', '不可能……我明明……献祭了三百个鸡蛋……'], ['泡面', '鸡蛋？我们食堂阿姨一次都打三十个。'], ['旁白', '邪神被打回了老家。黑江教解散，改行做泡面。'], ['旁白', '世界得救了。但泡面的期末考试，还没复习。'], ['泡面', '……先吃完这碗面再说。']],
+    clear: [['花构', '不可能……我明明献祭了三百个鸡蛋……'], ['泡面', '鸡蛋？我们食堂阿姨一次都打三十个。'], ['旁白', '祭坛塌了。可天上那只眼睛只是眨了眨，带着一身伤，逃走了。'], ['泡面', '……没死？'], ['旁白', '黑江教解散了三天，又重新开张。而泡面的期末考试，还没复习。'], ['泡面', '先吃完这碗面再说。']],
     trig: [[150, 'melee:6,ranged:2'], [450, 'flyer:4,healer:1,melee:4'], [750, 'elite_pot:1,elite_pre:1'], [1100, 'melee:10,flyer:4'], [1450, 'ranged:6,healer:2,melee:6'], [1800, 'elite_pot:2,flyer:4'], [2050, 'melee:12,ranged:4,healer:1']]
+  },
+  // ================= 第二章：邪神重伤逃走 =================
+  {
+    num: '第五关', chap: 2, name: '生化实验室', sub: '第二章 · 教学楼 B 座 · 凌晨三点', theme: 'lab', len: 4200, boss: 'yangpi',
+    intro: [['旁白', '第二章。邪神重伤逃走，躲进了泡面最熟悉的地方——学校。'], ['泡面', '不是吧，我回学校复习都能碰上？'], ['洋屁', '同学们，今天我们讲——黑江教教义。'], ['泡面', '洋屁教授？！您老人家是卧底？'], ['洋屁', '卧底三年了。挂科率，就是我的 KPI。']],
+    bossIntro: [['洋屁', '泡面同学，你旷课三十二节。'], ['泡面', '我那是拯救世界去了！'], ['洋屁', '那就补考吧。补考内容：活着走出实验室。']],
+    clear: [['洋屁', '我……我居然……被一个绩点 2.1 的学生……'], ['泡面', '教授，您这 KPI 我帮您冲了。'], ['旁白', '洋屁倒下了。可邪神的气息，飘向了家长会。']],
+    trig: [[120, 'melee:4,shield:1'], [380, 'ranged:3,shield:2'], [650, 'bomber:3,melee:4'], [950, 'warlock:1,shield:2,melee:3', '巫师：看脚下'], [1250, 'flyer:4,bomber:2,ranged:2'], [1550, 'elite_pot:1,shield:2,melee:3', '铁锅护法：今天这锅你背！'], [1900, 'warlock:2,bomber:4,melee:4'], [2200, 'shield:4,ranged:4,healer:1'], [2500, 'elite_pre:1,bomber:3,flyer:3', '传教士：信黑江，得永生，进群送鸡蛋！'], [2850, 'melee:10,shield:2,warlock:1'], [3150, 'bomber:5,flyer:4,ranged:3'], [3450, 'elite_pot:1,elite_pre:1,shield:2']]
+  },
+  {
+    num: '第六关', chap: 2, name: '家长会', sub: '第二章 · 体育馆 · 座无虚席', theme: 'plaza', len: 4200, boss: 'tankmom',
+    intro: [['旁白', '家长会。全校闻风丧胆的存在——坦克妈妈，也来了。'], ['坦克妈妈', '你就是泡面？我家孩子跟你一个宿舍！'], ['泡面', '阿姨好，阿姨再见。'], ['坦克妈妈', '站住！黑江教说了，打赢你，我家孩子就能保研！']],
+    bossIntro: [['坦克妈妈', '你看看别人家的孩子！再看看你！'], ['泡面', '阿姨，我跟您家孩子是同学……'], ['坦克妈妈', '少废话！母爱冲撞！']],
+    clear: [['坦克妈妈', '呜呜……我家孩子……终于……有出息了……'], ['泡面', '阿姨，您先从坦克上下来行吗。'], ['旁白', '邪神的气息越来越浓。终点，是黑江教的新总坛。']],
+    trig: [[120, 'melee:5,shield:2'], [380, 'ranged:4,healer:2'], [650, 'bomber:4,shield:2'], [950, 'flyer:5,warlock:2,melee:3'], [1250, 'elite_pot:2,melee:4', '铁锅护法：今天这锅你背！'], [1600, 'shield:4,ranged:4,bomber:2'], [1950, 'warlock:2,healer:2,melee:6'], [2250, 'elite_pre:1,shield:3,flyer:3', '传教士：信黑江，得永生，进群送鸡蛋！'], [2600, 'bomber:6,melee:6'], [2950, 'elite_pot:1,elite_pre:1,ranged:4'], [3250, 'shield:4,warlock:2,flyer:4,melee:4']]
+  },
+  {
+    num: '第七关', chap: 2, name: '黑江新总坛', sub: '第二章 · 终章 · 圣女降临', theme: 'cult2', len: 3000, boss: 'zhenbu',
+    intro: [['旁白', '黑江教新总坛。圣坛中央，站着他们的圣女。'], ['真卜', '你来了，萝卜的持有者。'], ['泡面', '萝卜？你说这个口红？'], ['真卜', '萝卜丁、萝卜丁……那本是我神圣萝卜的碎片。'], ['泡面', '合着我一直拿的是你家的传家宝？']],
+    bossIntro: [],
+    clear: [['真卜', '神圣萝卜……竟然愿意跟着你……'], ['泡面', '它可能只是单纯觉得泡面好吃。'], ['旁白', '邪神被彻底打散，化作一缕香菜味的风。'], ['真卜', '我真卜明白……黑江教到底图什么。'], ['旁白', '黑江教彻底解散，改行做泡面。泡面成了全校的传说。'], ['泡面', '期末考试……算了，先吃完这碗面。']],
+    trig: [[150, 'melee:6,shield:2,warlock:1'], [450, 'flyer:4,bomber:3,healer:1'], [750, 'elite_pot:1,elite_pre:1'], [1100, 'shield:4,ranged:5,melee:5'], [1450, 'warlock:2,healer:2,bomber:4'], [1800, 'elite_pot:2,flyer:4,shield:2'], [2050, 'melee:12,ranged:4,warlock:1']]
   }
 ];
 const ARENA_W = 720;

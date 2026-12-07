@@ -122,6 +122,48 @@ function buildSprites() {
     SPR['ranged_' + k] = mkSprite(cultBody.concat(cultChest.a, cultLegs[k]), palRanged);
     SPR['healer_' + k] = mkSprite(cultBody.concat(cultChest.h, cultLegs[k]), palHealer);
   }
+  // ---- 第二章新怪：盾卫 / 自爆教徒 / 巫师 ----
+  const shieldBody = [
+    '....kkkkkk....',
+    '...kzzzzzzk...',
+    '..kzzZZZZzzk..',
+    '..kzkkkkkkzk..',
+    '..kzkeeeeezk..',
+    '..kzkeeeeezk..',
+    '..kzkkkkkkzk..',
+    '..kzzzzzzzzk..',
+    'kzzzzzzzzzzzzk'];
+  const bomberBody = [
+    '....kkkkkk....',
+    '...krrrrrrk...',
+    '..krrRRRRrrk..',
+    '..krkkkkkkrk..',
+    '..krkeeeeerk..',
+    '..krkeeeeerk..',
+    '..krrkkkkrrk..',
+    '..krrrrrrrrk..',
+    'krrrrrrrrrrrrk'];
+  const warlockBody = [
+    '......kk......',
+    '.....kggk.....',
+    '....kggggk....',
+    '...kggggggk...',
+    '..kkkkkkkkkk..',
+    '..krrrrrrrrk..',
+    '..krkeeeeerk..',
+    '..krkeeeeerk..',
+    '..krrkkkkrrk..',
+    '..krrrrrrrrk..',
+    'krrrrrrrrrrrrk'];
+  const palShield = { k: '#0b0712', r: '#232a3a', R: '#3d4a66', e: '#ff3b4f', g: '#c9d2e0', z: '#6c7684', Z: '#a9b4c2' };
+  const palBomber = cp('#3a1a1a', '#6a2a2a', '#ffd24a', '#ff7a6a');
+  const palWarlock = cp('#1a2a22', '#2f4a3a', '#6bff7a', '#b6ff3a');
+  for (const k of ['a', 'b']) {
+    SPR['shield_' + k] = mkSprite(shieldBody.concat(cultChest.a, cultLegs[k]), palShield);
+    SPR['bomber_' + k] = mkSprite(bomberBody.concat(cultChest.a, cultLegs[k]), palBomber);
+    SPR['warlock_' + k] = mkSprite(warlockBody.concat(cultChest.h, cultLegs[k]), palWarlock);
+  }
+
   SPR.flyer = mkSprite([
     '....kkkkkk......',
     '..kkrrrrrrkk....',
@@ -247,8 +289,7 @@ function buildSprites() {
     'kwwwwwwwwk',
     'kkkkkkkkkk',
     '.kk....kk.'], { k: '#140c1c', w: '#f2f2f2', b: '#6fb6ff' });
-  SPR.heart10 = mkSprite([
-    '..kkk..kkk..',
+  SPR.heart10 = mkSprite([    '..kkk..kkk..',
     '.krrrkrrrrk.',
     'krrrrrrrrrrk',
     'krrwwrrrrrrk',
@@ -258,6 +299,16 @@ function buildSprites() {
     '...krrrrk...',
     '....krrk....',
     '.....kk.....'], { k: '#2a0010', r: '#ff2d6f', w: '#fff3d6' });
+  // 辣条：捡到大招冷却 -3s
+  SPR.snack = mkSprite([
+    '.kkkkkkkk.',
+    'krrrrrrrrk',
+    'krYYYYYYrk',
+    'krrrrrrrrk',
+    'krrrrrrrrk',
+    'krYYYYYYrk',
+    'krrrrrrrrk',
+    '.kkkkkkkk.'], { k: '#1a1020', r: '#e8443a', Y: '#ffd24a' });
 
   // 关卡里用到的像素字招牌（缓存）
   SPR._text = {};

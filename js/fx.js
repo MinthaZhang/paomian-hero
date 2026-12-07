@@ -2,11 +2,11 @@
 const BLOOD = ['#b3001b', '#d4002a', '#8a0014', '#ff1f3d'];
 const FX = {
   parts: [], texts: [], rings: [], beams: [], gibsOn: true,
-  shakeAmt: 0, flashAmt: 0, flashCol: '#fff', hitstop: 0, slowT: 0,
+  shakeAmt: 0, flashAmt: 0, flashCol: '#fff', hitstop: 0, slowT: 0, stopGap: 0,
   decal: null, dctx: null, decalW: 0,
   reset(len) {
     this.parts.length = 0; this.texts.length = 0; this.rings.length = 0; this.beams.length = 0;
-    this.shakeAmt = 0; this.flashAmt = 0; this.hitstop = 0; this.slowT = 0;
+    this.shakeAmt = 0; this.flashAmt = 0; this.hitstop = 0; this.slowT = 0; this.stopGap = 0;
     this.decalW = Math.min(len || 0, 6400);
     if (this.decalW > 0) {
       if (!this.decal || this.decal.width !== this.decalW) { this.decal = mkCanvas(this.decalW, H); this.dctx = this.decal.getContext('2d'); }
@@ -64,10 +64,12 @@ const FX = {
   },
   shake(a) { this.shakeAmt = Math.max(this.shakeAmt, a); },
   flash(a, c = '#fff') { if (a > this.flashAmt) { this.flashAmt = a; this.flashCol = c; } },
-  stop(t) { this.hitstop = Math.max(this.hitstop, t); },
+  // 小顿帧（暴击 / 普通击杀）做限流：霰弹枪一枪 8 枚键帽，不能每枚都顿一下
+  stop(t) { if (t <= 0.03) { if (this.stopGap > 0) return; this.stopGap = 0.16; } this.hitstop = Math.max(this.hitstop, t); },
   slow(t) { this.slowT = Math.max(this.slowT, t); },
 
   update(dt) {
+    if (this.stopGap > 0) this.stopGap -= dt;
     this.shakeAmt *= Math.exp(-dt * 9); if (this.shakeAmt < 0.2) this.shakeAmt = 0;
     this.flashAmt = Math.max(0, this.flashAmt - dt * 2.6);
     for (let i = this.parts.length - 1; i >= 0; i--) {

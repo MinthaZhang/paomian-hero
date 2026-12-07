@@ -25,6 +25,13 @@
       <symbol id="i-dumb" viewBox="0 0 16 16"><rect x="5" y="7" width="6" height="2" fill="#888"/><rect x="1" y="4" width="4" height="8" fill="#444"/><rect x="11" y="4" width="4" height="8" fill="#444"/><rect x="2" y="5" width="1" height="6" fill="#777"/><rect x="12" y="5" width="1" height="6" fill="#777"/></symbol>
       <symbol id="i-coin" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#ffd24a" stroke="#b8791a" stroke-width="1"/><path d="M5.5 5l2.5 3 2.5-3M5.5 10h5M8 8v4" stroke="#b8791a" stroke-width="1.2" fill="none"/></symbol>
       <symbol id="i-med" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" fill="#f6f3ea" stroke="#140c1c" stroke-width="1"/><rect x="7" y="5" width="2" height="7" fill="#ff3b5c"/><rect x="4.5" y="7.5" width="7" height="2" fill="#ff3b5c"/><rect x="6" y="1.5" width="4" height="2" fill="#140c1c"/></symbol>
+      <symbol id="i-switch" viewBox="0 0 16 16"><rect x="2" y="4" width="5" height="9" rx="1" fill="#3df0ff"/><rect x="9" y="4" width="5" height="9" rx="1" fill="#ff5a6a"/><rect x="2" y="5" width="5" height="2" fill="#140c1c" opacity=".5"/><circle cx="4.5" cy="9" r="1.2" fill="#140c1c"/><circle cx="11.5" cy="8" r="1.2" fill="#140c1c"/><rect x="7" y="6" width="2" height="5" fill="#f6f3ea"/></symbol>
+      <symbol id="i-bread" viewBox="0 0 16 16"><path d="M2 9c0-4 3-6 6-6s6 2 6 6v3H2z" fill="#f6c86a" stroke="#8a5a22" stroke-width="1"/><path d="M5 6l1 3M8 5l1 3M11 6l1 3" stroke="#8a5a22" stroke-width="1"/><rect x="2" y="11" width="12" height="2" fill="#d99a3a"/></symbol>
+      <symbol id="i-keys" viewBox="0 0 16 16"><rect x="1" y="4" width="14" height="9" fill="#140c1c"/><rect x="2" y="5" width="3" height="3" fill="#f6f3ea"/><rect x="6" y="5" width="3" height="3" fill="#7afcff"/><rect x="10" y="5" width="4" height="3" fill="#ff7aa8"/><rect x="2" y="9" width="12" height="3" fill="#d8d2e6"/></symbol>
+      <symbol id="i-pants" viewBox="0 0 16 16"><path d="M3 2h10l1 12H9.5L8 7 6.5 14H2z" fill="#ffd24a" stroke="#140c1c" stroke-width="1"/><rect x="3" y="2" width="10" height="2" fill="#e8a81a"/><rect x="4" y="6" width="3" height="2" fill="#e8a81a"/><rect x="9" y="6" width="3" height="2" fill="#e8a81a"/></symbol>
+      <symbol id="i-monitor" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="10" fill="#140c1c"/><rect x="2" y="3" width="12" height="8" fill="#1f8f4a"/><path d="M3 9l3-4 2 2 2-3 3 5z" fill="#6bff7a"/><rect x="6" y="12" width="4" height="1" fill="#888"/><rect x="4" y="13" width="8" height="1" fill="#888"/></symbol>
+      <symbol id="i-snack" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" fill="#e8443a" stroke="#140c1c" stroke-width="1"/><rect x="4" y="5" width="8" height="2" fill="#ffd24a"/><rect x="4" y="9" width="8" height="2" fill="#ffd24a"/></symbol>
+      <symbol id="i-none" viewBox="0 0 16 16"><rect x="4" y="7" width="8" height="2" fill="#5a4a70"/></symbol>
       <symbol id="i-ammo" viewBox="0 0 16 16"><rect x="2" y="6" width="12" height="8" fill="#3d62b0" stroke="#140c1c" stroke-width="1"/><rect x="4" y="2" width="2" height="5" fill="#ffd24a"/><rect x="7" y="2" width="2" height="5" fill="#ffd24a"/><rect x="10" y="2" width="2" height="5" fill="#ffd24a"/><rect x="2" y="10" width="12" height="1" fill="#ffd24a"/></symbol>
       <radialGradient id="g-vig" cx="50%" cy="50%" r="65%"><stop offset="55%" stop-color="#ff1030" stop-opacity="0"/><stop offset="100%" stop-color="#ff1030" stop-opacity=".85"/></radialGradient>
     </defs>
@@ -41,16 +48,17 @@
       <text id="h-hptxt" x="9" y="27" class="t">HP 150/150</text>
       <use href="#i-coin" x="70" y="19" width="9" height="9"/>
       <text id="h-coin" x="81" y="27" class="t y">0</text>
-      <text id="h-ulttxt" x="75" y="39" class="t s">大招: 就绪</text>
+      <text id="h-crit" x="75" y="34" class="t s">暴击 10%</text>
+      <text id="h-ulttxt" x="75" y="43" class="t s">大招: 就绪</text>
 
       <!-- 武器 -->
       <g id="h-w0"><rect x="7" y="28" width="31" height="14" fill="#150b1e" stroke="#000"/><use id="h-w0i" href="#i-lip" x="8" y="29" width="12" height="12"/><text id="h-w0a" x="37" y="39" class="t" text-anchor="end">∞</text></g>
       <g id="h-w1"><rect x="40" y="28" width="31" height="14" fill="#150b1e" stroke="#000"/><use id="h-w1i" href="#i-noodle" x="41" y="29" width="12" height="12"/><text id="h-w1a" x="70" y="39" class="t" text-anchor="end">120</text></g>
 
       <!-- 装备 / 手雷 -->
-      <g id="h-e0"><rect x="7" y="47" width="13" height="13" fill="#150b1e" stroke="#000"/><use href="#i-couple" x="8" y="48" width="11" height="11"/><rect id="h-e0c" x="8" y="48" width="11" height="0" fill="#000" opacity=".65"/></g>
-      <g id="h-e1"><rect x="22" y="47" width="13" height="13" fill="#150b1e" stroke="#000"/><use href="#i-nike" x="23" y="48" width="11" height="11"/><rect id="h-e1c" x="23" y="48" width="11" height="0" fill="#000" opacity=".65"/></g>
-      <g id="h-e2"><rect x="37" y="47" width="13" height="13" fill="#150b1e" stroke="#000"/><use href="#i-muscle" x="38" y="48" width="11" height="11"/><rect id="h-e2c" x="38" y="48" width="11" height="0" fill="#000" opacity=".65"/></g>
+      <g id="h-e0"><rect x="7" y="47" width="13" height="13" fill="#150b1e" stroke="#000"/><use id="h-e0i" href="#i-couple" x="8" y="48" width="11" height="11"/><rect id="h-e0c" x="8" y="48" width="11" height="0" fill="#000" opacity=".65"/></g>
+      <g id="h-e1"><rect x="22" y="47" width="13" height="13" fill="#150b1e" stroke="#000"/><use id="h-e1i" href="#i-nike" x="23" y="48" width="11" height="11"/><rect id="h-e1c" x="23" y="48" width="11" height="0" fill="#000" opacity=".65"/></g>
+      <g id="h-e2"><rect x="37" y="47" width="13" height="13" fill="#150b1e" stroke="#000"/><use id="h-e2i" href="#i-muscle" x="38" y="48" width="11" height="11"/><rect id="h-e2c" x="38" y="48" width="11" height="0" fill="#000" opacity=".65"/></g>
       <g id="h-g"><rect x="53" y="47" width="26" height="13" fill="#150b1e" stroke="#000"/><use id="h-gi" href="#i-choc" x="54" y="48" width="11" height="11"/><text id="h-gn" x="78" y="57" class="t" text-anchor="end">x3</text></g>
 
       <!-- BOSS -->
@@ -67,7 +75,8 @@
       <text id="h-lv" x="472" y="32" class="t" text-anchor="end">第一关</text>
       <text id="h-time" x="472" y="42" class="t s" text-anchor="end">00:00</text>
       <text id="h-kill" x="472" y="52" class="t s" text-anchor="end">击杀 0</text>
-      <g id="h-combo" opacity="0"><text id="h-comboN" x="472" y="78" class="t big" text-anchor="end">x10</text><text id="h-comboL" x="472" y="88" class="t s" text-anchor="end">连杀</text></g>
+      <text id="h-threat" x="472" y="62" class="t s" text-anchor="end">敌人强度 ×1.0</text>
+      <g id="h-combo" opacity="0"><text id="h-comboN" x="472" y="84" class="t big" text-anchor="end">x10</text><text id="h-comboL" x="472" y="94" class="t s" text-anchor="end">连杀</text></g>
     </g>
 
     <!-- 横幅 -->
@@ -94,7 +103,7 @@
 
   <!-- ===== 菜单层 ===== -->
   <div id="ui">
-    <div id="btns"><div class="ib" id="btn-pause">Ⅱ</div><div class="ib" id="btn-mute">♪</div></div>
+    <div id="btns"><div class="ib" id="btn-loadout" title="装备">装</div><div class="ib" id="btn-pause">Ⅱ</div><div class="ib" id="btn-mute">♪</div></div>
 
     <!-- 常驻回血包：点一下回血 -->
     <div id="meds">
@@ -112,7 +121,7 @@
         <button id="m-endless">无尽模式</button>
         <button id="m-help">操作说明</button>
       </div>
-      <div class="foot">键盘鼠标 / 手机触屏均可 · 建议横屏</div>
+      <div class="foot">键盘鼠标 / 手机触屏均可 · 建议横屏 · 共两章 7 关</div>
     </div>
 
     <div class="screen" id="s-help">
@@ -125,7 +134,8 @@
         <div><b>射击</b> 鼠标左键（鼠标瞄准）或 J（键盘瞄准：按住 W 向上）</div>
         <div><b>手雷</b> 鼠标右键 / L</div>
         <div><b>大招</b> F / I　　<b>切枪</b> Q / 1 2</div>
-        <div><b>下穿平台</b> S　　<b>暂停</b> P / Esc</div>
+        <div><b>下穿平台</b> S　　<b>暂停</b> P / Esc　　<b>装备页面</b> C / B 或右上角"装"</div>
+        <div class="dim">所有武器无限子弹。激光 &lt; 手枪 &lt; 连发步枪 &lt; 霰弹枪 暴击率依次提升；泡面桶、20 元面包是特殊武器，不暴击</div>
         <div class="dim">手机：左下摇杆移动；右下 射 / 跳 / 闪 / 雷 / 大招 / 切 / 砸；回血点左上角回血包或"药"键</div>
       </div>
       <button class="back">返回</button>
@@ -141,6 +151,7 @@
       <h2>暂停</h2>
       <div class="menu">
         <button id="p-resume">继续</button>
+        <button id="p-loadout">装备</button>
         <button id="p-restart">重开本关</button>
         <button id="p-quit">回标题</button>
       </div>
@@ -159,7 +170,20 @@
       <h2>小卖部 <span class="dim" id="shop-coins">金币 0</span></h2>
       <div id="shop-tabs"></div>
       <div id="shop-grid"></div>
-      <button id="shop-go">继续前进</button>
+      <div class="row"><button id="shop-loadout">装备</button><button id="shop-go">继续前进</button></div>
+    </div>
+
+    <div class="screen" id="s-loadout">
+      <h2>装备</h2>
+      <div class="lo">
+        <div class="lo-left">
+          <canvas id="lo-canvas" width="130" height="130"></canvas>
+          <div id="lo-stats"></div>
+        </div>
+        <div class="lo-mid" id="lo-list"></div>
+        <div class="lo-right" id="lo-detail"></div>
+      </div>
+      <button id="lo-close">返回</button>
     </div>
 
     <div class="screen" id="s-end">

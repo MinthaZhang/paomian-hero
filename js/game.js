@@ -5,14 +5,22 @@ function after(t, fn) { TIMERS.push({ t, fn }); }
 function setMusic(n) { G.bgm = n; AU.music(n); }
 function clearWorld() {
   G.enemies.length = 0; G.bullets.length = 0; G.eb.length = 0; G.projs.length = 0; G.zones.length = 0; G.pickups.length = 0; G.cars.length = 0; G.objs.length = 0;
-  TIMERS.length = 0; G.boss = null; G.combo = 0; G.comboT = 0; G.barrierX = null; G.pending = 0;
+  TIMERS.length = 0; G.boss = null; G.combo = 0; G.comboT = 0; G.barrierX = null; G.pending = 0; G.dance = null;
 }
 function setState(s) {
   G.state = s; UI.hideAll();
-  if (s === 'pause') UI.show('s-pause'); else if (s === 'dead') UI.show('s-dead'); else if (s === 'end') UI.show('s-end'); else if (s === 'title') UI.show('s-title');
+  if (s === 'pause') UI.show('s-pause'); else if (s === 'dead') UI.show('s-dead'); else if (s === 'end') UI.show('s-end'); else if (s === 'title') UI.show('s-title'); else if (s === 'loadout') UI.show('s-loadout');
   UI.hud(s === 'play' || s === 'dlg' || s === 'pause' || s === 'dead');
   if (s !== 'play' && s !== 'dlg') UI.clearBanner();
   if (s !== 'play') { IN.fire = false; IN.mouseFire = false; }
+}
+// ---------- 敌人强度：跟着关卡和玩家战力一起涨 ----------
+const BASE_HP = [1, 1.25, 1.5, 1.75, 1.9, 2.2, 2.5], BASE_DMG = [1, 1.1, 1.2, 1.35, 1.45, 1.55, 1.7];
+function applyScale() {
+  const pw = powerOf(G.p); G.power = pw;
+  if (G.mode === 'endless') { G.hpMul = (1 + G.wave * 0.12) * (1 + 0.25 * pw); G.dmgMul = (1 + G.wave * 0.07) * (1 + 0.18 * pw); }
+  else { const i = clamp(G.levelIdx, 0, BASE_HP.length - 1); G.hpMul = BASE_HP[i] * (1 + 0.25 * pw); G.dmgMul = BASE_DMG[i] * (1 + 0.18 * pw); }
+  G.bossMul = 1 + 0.3 * (G.hpMul - 1);
 }
 function resetStats() { G.stats = { kills: 0, coins: 0, time: 0, dmg: 0, deaths: 0 }; G.score = 0; }
 
@@ -30,8 +38,9 @@ function startLevel(idx, retry) {
   clearWorld(); FX.reset(lv.len);
   const p = G.p; p.x = 50; p.y = GROUND; p.vx = p.vy = 0; p.dead = false; p.deadT = 0; p.inv = 1; p.dive = false; p.root = p.slow = p.rev = p.burn = 0;
   p.dashT = 0; p.dashGap = 0; p.trail.length = 0; p.meds = p.medMax; p.medT = 0;
+  p.cds.dance = 0; p.cds.show = 0; p.cds.charge = 0; p.cds.silence = 0; p.chargeShot = false; p.beam = false; G.dance = null; refreshStats(p);
   p.hp = retry ? p.maxhp : Math.min(p.maxhp, p.hp + Math.round(p.maxhp * 0.3));
-  G.cam = 0; G.hpMul = [1, 1.25, 1.5, 1.75][idx]; G.dmgMul = [1, 1.1, 1.2, 1.35][idx];
+  G.cam = 0; applyScale();
   setState('card'); UI.card(lv.data.num, lv.data.name, lv.data.sub); setMusic(lv.bgm);
   after(1.5, () => {
     const go = () => {
@@ -63,11 +72,19 @@ function onBossDead(b) {
   });
 }
 function openShopThen(cb) { setState('shop'); UI.openShop(() => { setState('play'); cb(); }); }
+// 装备页面：随时打开查看角色形象 / 现有装备 / 点击看详情（战斗中打开会自动暂停）
+function openLoadout() {
+  if (!G.p || G.state === 'title' || G.state === 'end' || G.state === 'dead' || G.state === 'shop' || G.state === 'card' || G.state === 'dlg' || G.state === 'loadout') return;
+  UI.loFrom = G.state === 'pause' ? 'pause' : 'play';
+  G.state = 'loadout'; UI.hideAll(); UI.show('s-loadout'); UI.hud(false); UI.clearBanner(); UI.renderLoadout();
+  IN.fire = false; IN.mouseFire = false; AU.play('ui');
+}
+function closeLoadout() { AU.play('ui'); if (UI.loFrom === 'pause') setState('pause'); else setState('play'); }
 function showEnding() {
   setState('end'); setMusic('title');
   const s = G.stats, m = s.time / 60;
   document.getElementById('end-stats').innerHTML = `用时 ${fmtTime(s.time)}　·　击杀 ${s.kills}　·　金币 ${s.coins}　·　阵亡 ${s.deaths} 次`;
-  const rank = s.deaths === 0 && m < 22 ? 'SSS · 天津之光' : s.deaths <= 1 && m < 30 ? 'S · 泡面战神' : s.deaths <= 3 ? 'A · 煎饼果子侠' : 'B · 脆皮大学生';
+  const rank = s.deaths === 0 && m < 45 ? 'SSS · 天津之光' : s.deaths <= 2 && m < 60 ? 'S · 泡面战神' : s.deaths <= 5 ? 'A · 煎饼果子侠' : 'B · 脆皮大学生';
   document.getElementById('end-rank').textContent = '评价：' + rank;
   try { localStorage.setItem('pmh_clear', '1'); } catch (e) { }
 }
@@ -89,16 +106,18 @@ function startEndless() {
 }
 function nextWave() {
   G.wave++; const lv = G.lv; lv.lock = true; G.eb.length = 0;
-  G.hpMul = 1 + G.wave * 0.12; G.dmgMul = 1 + G.wave * 0.07;
+  applyScale();
   G.p.meds = Math.min(G.p.medMax, G.p.meds + 1);
   setState('play'); G.waveActive = true;
   if (G.wave % 5 === 0) {
-    const b = spawnBoss(pick(['hdd', 'diaomao', 'cod', 'huagou']));
-    b.maxhp = b.hp = Math.round(b.maxhp * (0.6 + G.wave * 0.1));
+    const pool = G.wave >= 10 ? ['hdd', 'diaomao', 'cod', 'huagou', 'yangpi', 'tankmom', 'zhenbu'] : ['hdd', 'diaomao', 'cod', 'huagou', 'yangpi'];
+    const b = spawnBoss(pick(pool));
+    b.maxhp = b.hp = Math.round(b.maxhp * 0.7);
   } else {
     UI.banner('第 ' + G.wave + ' 波', '黑江教增援'); AU.play('warn');
-    const list = [], pool = ['melee', 'melee', 'melee', 'ranged', 'flyer', 'healer']; let n = 0; const budget = 6 + G.wave * 3;
-    while (n < budget) { const t = pick(pool); list.push(t); n += t === 'melee' ? 1 : 2; }
+    const list = [], pool = ['melee', 'melee', 'melee', 'ranged', 'flyer', 'healer']; if (G.wave >= 3) pool.push('shield', 'bomber'); if (G.wave >= 5) pool.push('warlock', 'bomber');
+    let n = 0; const budget = 6 + G.wave * 3;
+    while (n < budget) { const t = pick(pool); list.push(t); n += t === 'melee' ? 1 : t === 'bomber' ? 1 : 2; }
     if (G.wave >= 3) list.push(pick(['elite_pot', 'elite_pre']));
     if (G.wave >= 7) list.push('elite_pre');
     list.forEach((t, i) => { G.pending++; after(i * 0.22, () => { G.pending--; spawnWave([{ t, n: 1 }], lv); }); });
@@ -132,15 +151,15 @@ function updateCam(dt) {
 }
 
 // ---------- 主更新 ----------
-function clearEdges() { IN.jp = false; IN.gp = false; IN.up_ = false; IN.sp = false; IN.dp = false; IN.dashp = false; }
+function clearEdges() { IN.jp = false; IN.gp = false; IN.up_ = false; IN.sp = false; IN.dp = false; IN.dashp = false; IN.tap = false; }
 function update(dt) {
   const st = G.state;
-  if (st === 'pause' || st === 'shop' || st === 'dlg') { clearEdges(); return; }
+  if (st === 'pause' || st === 'shop' || st === 'dlg' || st === 'loadout') { clearEdges(); return; }
   if (st === 'title' || st === 'end') {
     G.t += dt; if (st === 'title') G.cam = (G.t * 16) % Math.max(1, G.lv.len - W);
     FX.update(dt); clearEdges(); return;
   }
-  if (FX.hitstop > 0) { FX.hitstop -= dt; clearEdges(); return; }
+  if (FX.hitstop > 0) { FX.hitstop -= dt; if (FX.stopGap > 0) FX.stopGap -= dt; clearEdges(); return; }
   let wdt = dt; if (FX.slowT > 0) { FX.slowT -= dt; wdt *= 0.3; }
   G.t += wdt;
   for (let i = TIMERS.length - 1; i >= 0; i--) { const t = TIMERS[i]; t.t -= dt; if (t.t <= 0) { TIMERS.splice(i, 1); t.fn(); } }
@@ -174,7 +193,7 @@ function render(dt) {
     g.fillStyle = 'rgba(107,255,122,.25)'; g.fillRect(bx - 3, 0, 6, GROUND);
     g.fillStyle = (G.t * 10 | 0) % 2 ? '#6bff7a' : '#b6ff3a';
     for (let yy = 0; yy < GROUND; yy += 8) g.fillRect(bx - 1, yy + ((G.t * 40 | 0) % 8), 2, 4);
-    const t = ptext('结界', 11, '#b6ff3a'); g.drawImage(t, Math.round(bx - t.width / 2), 44);
+    const t = ptext('结界', 11, '#b6ff3a'); g.drawImage(t, Math.round(bx - t.width / 2), 80);
   }
   for (const e of G.enemies) {
     if (e.dead || e.hidden) continue;
@@ -205,13 +224,14 @@ function initInput() {
     AU.init();
     if (e.code === 'Tab' || e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
     if (G.state === 'dlg') { if (!e.repeat && (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyJ' || e.code === 'KeyK')) UI.nextDialog(); return; }
-    if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) togglePause(); return; }
+    if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) { if (G.state === 'loadout') closeLoadout(); else togglePause(); } return; }
     if (e.code === 'Enter' && G.state === 'title') { startStory(); return; }
     if (e.repeat) return;
     if (KEY[e.code]) IN[KEY[e.code]] = true;
     if (JUMP[e.code]) { IN.jp = true; IN.jumpHeld = true; if (e.code === 'KeyW' || e.code === 'ArrowUp') IN.up = true; }
     switch (e.code) {
-      case 'KeyJ': IN.fire = true; IN.aimMode = 'keys'; break;
+      case 'KeyJ': IN.fire = true; IN.aimMode = 'keys'; IN.tap = true; break;
+      case 'KeyC': case 'KeyB': openLoadout(); break;
       case 'KeyL': IN.gp = true; break;
       case 'KeyF': case 'KeyI': IN.up_ = true; break;
       case 'KeyQ': case 'Tab': IN.sp = true; break;
@@ -231,7 +251,7 @@ function initInput() {
   wrap.addEventListener('mousedown', e => {
     AU.init(); mpos(e); IN.aimMode = 'mouse';
     if (G.state !== 'play') return;
-    if (e.button === 0) IN.mouseFire = true; else if (e.button === 2) IN.gp = true; else if (e.button === 1) { IN.dashp = true; e.preventDefault(); }
+    if (e.button === 0) { IN.mouseFire = true; IN.tap = true; } else if (e.button === 2) IN.gp = true; else if (e.button === 1) { IN.dashp = true; e.preventDefault(); }
   });
   addEventListener('mouseup', e => { if (e.button === 0) IN.mouseFire = false; });
   wrap.addEventListener('contextmenu', e => e.preventDefault());

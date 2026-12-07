@@ -43,6 +43,15 @@ const AU = (() => {
     lip() { tone(980, 0.05, 'square', 0.11, -350); noise(0.03, 0.07, 5000, 0, 0, 'highpass'); },
     soup() { tone(320, 0.1, 'triangle', 0.2, -160); noise(0.07, 0.1, 900); },
     car() { tone(1300, 0.03, 'square', 0.07, -250); },
+    beam() { tone(1900, 0.05, 'sawtooth', 0.035, -300); },
+    keys() { noise(0.05, 0.13, 3200, -1200, 0, 'highpass'); tone(240, 0.04, 'square', 0.06, -80); },
+    bread() { tone(180, 0.16, 'triangle', 0.16, 120); noise(0.12, 0.1, 700, 600); },
+    crit() { tone(1400, 0.05, 'square', 0.11, 500); noise(0.05, 0.12, 4000, 0, 0, 'highpass'); },
+    reflect() { tone(520, 0.06, 'square', 0.08, -260); },
+    confuse() { tone(700, 0.08, 'sine', 0.1, -200); tone(520, 0.12, 'sine', 0.1, 200, 0.08); },
+    fog() { noise(0.9, 0.22, 500, 900); tone(300, 0.6, 'sine', 0.12, -160); },
+    scan() { tone(900, 0.3, 'sawtooth', 0.1, 700); },
+    fail() { [64, 61, 58].forEach((n, i) => tone(N(n), 0.18, 'square', 0.12, 0, i * 0.12)); },
     hit() { noise(0.04, 0.11, 2600); },
     kill() { noise(0.09, 0.2, 900, -500); tone(190, 0.09, 'square', 0.09, -120); },
     explode() { noise(0.55, 0.5, 800, -650); tone(95, 0.4, 'sine', 0.4, -60); },
@@ -85,7 +94,9 @@ const AU = (() => {
     army: { bpm: 152, root: 43, sc: [0, 2, 3, 5, 7, 9, 10], bass: [0, null, null, 0, null, null, 0, null, 5, null, null, 5, null, null, 4, null], lead: [12, null, 12, 12, null, 15, null, 12, 19, null, 17, null, 15, null, 14, 12], dr: 'x.s.x.s.x.s.x.ss' },
     cult: { bpm: 142, root: 41, sc: [0, 1, 3, 5, 7, 8, 10], bass: [0, 0, null, 0, 0, null, 1, null, 0, 0, null, 0, 3, null, 1, null], lead: [12, null, null, 13, null, null, 15, null, 19, null, 18, null, 15, null, 13, 12], dr: 'x..h..s.x..h.ss.' },
     boss: { bpm: 172, root: 45, sc: [0, 2, 3, 5, 7, 8, 10], bass: [0, 0, 0, 12, 0, 0, 0, 12, 5, 5, 5, 17, 7, 7, 7, 19], lead: [24, 19, 15, 19, 24, 19, 15, 19, 22, 19, 15, 19, 20, 19, 15, 12], dr: 'x.hhs.hhx.hhs.hh' },
-    endless: { bpm: 160, root: 43, sc: [0, 2, 3, 5, 7, 8, 10], bass: [0, 0, 12, 0, 0, 0, 12, 0, 3, 3, 15, 3, 5, 5, 17, 5], lead: [12, 15, 19, 24, 19, 15, 12, 15, 19, 22, 19, 15, 14, 15, 17, 19], dr: 'x.hhs.hhx.hhs.hh' }
+    endless: { bpm: 160, root: 43, sc: [0, 2, 3, 5, 7, 8, 10], bass: [0, 0, 12, 0, 0, 0, 12, 0, 3, 3, 15, 3, 5, 5, 17, 5], lead: [12, 15, 19, 24, 19, 15, 12, 15, 19, 22, 19, 15, 14, 15, 17, 19], dr: 'x.hhs.hhx.hhs.hh' },
+    lab: { bpm: 146, root: 47, sc: [0, 2, 3, 5, 7, 8, 11], bass: [0, null, 0, 7, null, 0, 5, null, 0, null, 0, 7, null, 3, 5, null], lead: [12, 15, null, 19, 18, 15, null, 12, 14, null, 15, 19, null, 22, 19, null], dr: 'x.h.s.h.x.h.s.hh' },
+    plaza: { bpm: 132, root: 45, sc: [0, 2, 4, 5, 7, 9, 11], bass: [0, 0, null, 4, 5, 5, null, 7, 0, 0, null, 4, 5, 7, null, 9], lead: [12, null, 16, 19, null, 16, 14, null, 12, null, 16, 19, 21, null, 19, null], dr: 'x.hhs.hhx.hhs.hh' }
   };
   function tick() {
     if (!ctx || !track || muted) return;
