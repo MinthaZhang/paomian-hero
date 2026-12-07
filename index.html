@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>泡面英雄 · 试玩版</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="480" height="270"></canvas>
+  <canvas id="txt" width="960" height="540"></canvas>
+
+  <!-- ===== SVG HUD ===== -->
+  <svg id="hud" viewBox="0 0 480 270" preserveAspectRatio="none">
+    <defs>
+      <symbol id="i-lip" viewBox="0 0 16 16"><rect x="6" y="1" width="4" height="6" fill="#ff3d7f"/><rect x="6" y="1" width="2" height="6" fill="#ff7aa8"/><rect x="5" y="7" width="6" height="3" fill="#ffd24a"/><rect x="5" y="10" width="6" height="5" fill="#241628"/></symbol>
+      <symbol id="i-noodle" viewBox="0 0 16 16"><path d="M4 5h8l-1 10H5z" fill="#e8443a"/><path d="M4 5h8l-.3 3H4.3z" fill="#ffd24a"/><rect x="3" y="4" width="10" height="2" fill="#fff3d6"/><rect x="6" y="1" width="1" height="2" fill="#fff" opacity=".8"/><rect x="9" y="0" width="1" height="3" fill="#fff" opacity=".8"/><rect x="6" y="10" width="4" height="2" fill="#fff3d6"/></symbol>
+      <symbol id="i-evo" viewBox="0 0 16 16"><rect x="2" y="6" width="9" height="5" fill="#f2f2f2"/><rect x="4" y="4" width="5" height="3" fill="#9fd0ff"/><rect x="2" y="9" width="9" height="1" fill="#e8443a"/><circle cx="4.5" cy="11.5" r="1.8" fill="#222"/><circle cx="9" cy="11.5" r="1.8" fill="#222"/><rect x="12" y="5" width="2" height="6" fill="#ffd24a"/><rect x="12" y="11" width="2" height="2" fill="#ffd24a"/></symbol>
+      <symbol id="i-couple" viewBox="0 0 16 16"><path d="M4 2l2 1h4l2-1 3 3-2 2-1-1v8H4V6l-1 1-2-2z" fill="#f6f3ea"/><path d="M8 9.5C5 7.5 5.5 5 7 5c.8 0 1 .6 1 .6s.2-.6 1-.6c1.5 0 2 2.5-1 4.5z" fill="#ff3b5c"/></symbol>
+      <symbol id="i-nike" viewBox="0 0 16 16"><path d="M1 11h14v3H1z" fill="#f6f3ea"/><path d="M3 11V8h4l3 3z" fill="#f6f3ea"/><path d="M1 13h14v1H1z" fill="#e8443a"/><path d="M4 9c2 3 6 3 9 0" stroke="#e8443a" stroke-width="1.2" fill="none" stroke-linecap="round"/><rect x="3" y="5" width="1" height="3" fill="#888"/></symbol>
+      <symbol id="i-muscle" viewBox="0 0 16 16"><path d="M3 13V7c0-3 3-4 5-3 1-2 5-2 5 1 0 2-1 3-3 3v2c0 2-2 3-4 3z" fill="#f5cba0"/><path d="M6 6c1 0 2 1 2 2M9 4c1 0 2 1 2 2" stroke="#d9a273" stroke-width="1" fill="none"/></symbol>
+      <symbol id="i-choc" viewBox="0 0 16 16"><path d="M3 3h10v10H3z" fill="#7a4a2a"/><path d="M3 3h10v3H3zM3 8h10v1H3zM7 3v10M10 3v10" stroke="#4d2c16" stroke-width=".8" fill="none"/><circle cx="13" cy="3" r="2.2" fill="#000" opacity="0"/><path d="M11 1h4v4h-4z" fill="#150b1e"/><path d="M11 3h2v2h-2z" fill="#150b1e"/></symbol>
+      <symbol id="i-board" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#1f8f4a"/><rect x="4" y="4" width="4" height="4" fill="#222"/><rect x="9" y="8" width="3" height="4" fill="#222"/><rect x="9" y="3" width="1" height="3" fill="#ffd24a"/><rect x="3" y="10" width="4" height="1" fill="#9fd0ff"/><rect x="3" y="12" width="4" height="1" fill="#9fd0ff"/><path d="M8 5l3 3" stroke="#ffe14a" stroke-width="1"/></symbol>
+      <symbol id="i-dumb" viewBox="0 0 16 16"><rect x="5" y="7" width="6" height="2" fill="#888"/><rect x="1" y="4" width="4" height="8" fill="#444"/><rect x="11" y="4" width="4" height="8" fill="#444"/><rect x="2" y="5" width="1" height="6" fill="#777"/><rect x="12" y="5" width="1" height="6" fill="#777"/></symbol>
+      <symbol id="i-coin" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#ffd24a" stroke="#b8791a" stroke-width="1"/><path d="M5.5 5l2.5 3 2.5-3M5.5 10h5M8 8v4" stroke="#b8791a" stroke-width="1.2" fill="none"/></symbol>
+      <symbol id="i-med" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" fill="#f6f3ea" stroke="#140c1c" stroke-width="1"/><rect x="7" y="5" width="2" height="7" fill="#ff3b5c"/><rect x="4.5" y="7.5" width="7" height="2" fill="#ff3b5c"/><rect x="6" y="1.5" width="4" height="2" fill="#140c1c"/></symbol>
+      <symbol id="i-ammo" viewBox="0 0 16 16"><rect x="2" y="6" width="12" height="8" fill="#3d62b0" stroke="#140c1c" stroke-width="1"/><rect x="4" y="2" width="2" height="5" fill="#ffd24a"/><rect x="7" y="2" width="2" height="5" fill="#ffd24a"/><rect x="10" y="2" width="2" height="5" fill="#ffd24a"/><rect x="2" y="10" width="12" height="1" fill="#ffd24a"/></symbol>
+      <radialGradient id="g-vig" cx="50%" cy="50%" r="65%"><stop offset="55%" stop-color="#ff1030" stop-opacity="0"/><stop offset="100%" stop-color="#ff1030" stop-opacity=".85"/></radialGradient>
+    </defs>
+
+    <rect id="h-vig" x="0" y="0" width="480" height="270" fill="url(#g-vig)" opacity="0"/>
+    <rect id="h-flash" x="0" y="0" width="480" height="270" fill="#fff" opacity="0"/>
+
+    <g id="h-main">
+      <!-- HP -->
+      <rect x="7" y="7" width="94" height="10" fill="#000"/>
+      <rect x="8" y="8" width="92" height="8" fill="#3a1020"/>
+      <rect id="h-hp" x="8" y="8" width="92" height="8" fill="#ff3b5c"/>
+      <rect id="h-hp2" x="8" y="8" width="92" height="2" fill="#ff9fb0" opacity=".8"/>
+      <text id="h-hptxt" x="9" y="25" class="t">HP 100/100</text>
+      <use href="#i-coin" x="66" y="17" width="9" height="9"/>
+      <text id="h-coin" x="77" y="25" class="t y">0</text>
+      <text id="h-ulttxt" x="75" y="39" class="t s">大招: 就绪</text>
+
+      <!-- 武器 -->
+      <g id="h-w0"><rect x="7" y="28" width="31" height="14" fill="#150b1e" stroke="#000"/><use id="h-w0i" href="#i-lip" x="8" y="29" width="12" height="12"/><text id="h-w0a" x="37" y="39" class="t" text-anchor="end">∞</text></g>
+      <g id="h-w1"><rect x="40" y="28" width="31" height="14" fill="#150b1e" stroke="#000"/><use id="h-w1i" href="#i-noodle" x="41" y="29" width="12" height="12"/><text id="h-w1a" x="70" y="39" class="t" text-anchor="end">120</text></g>
+
+      <!-- 装备 / 手雷 -->
+      <g id="h-e0"><rect x="7" y="47" width="13" height="13" fill="#150b1e" stroke="#000"/><use href="#i-couple" x="8" y="48" width="11" height="11"/><rect id="h-e0c" x="8" y="48" width="11" height="0" fill="#000" opacity=".65"/></g>
+      <g id="h-e1"><rect x="22" y="47" width="13" height="13" fill="#150b1e" stroke="#000"/><use href="#i-nike" x="23" y="48" width="11" height="11"/><rect id="h-e1c" x="23" y="48" width="11" height="0" fill="#000" opacity=".65"/></g>
+      <g id="h-e2"><rect x="37" y="47" width="13" height="13" fill="#150b1e" stroke="#000"/><use href="#i-muscle" x="38" y="48" width="11" height="11"/><rect id="h-e2c" x="38" y="48" width="11" height="0" fill="#000" opacity=".65"/></g>
+      <g id="h-g"><rect x="53" y="47" width="26" height="13" fill="#150b1e" stroke="#000"/><use id="h-gi" href="#i-choc" x="54" y="48" width="11" height="11"/><text id="h-gn" x="78" y="57" class="t" text-anchor="end">x3</text></g>
+
+      <!-- BOSS -->
+      <g id="h-boss" opacity="0">
+        <text id="h-bname" x="240" y="14" class="t b" text-anchor="middle">BOSS</text>
+        <rect x="139" y="17" width="202" height="8" fill="#000"/>
+        <rect x="140" y="18" width="200" height="6" fill="#3a1020"/>
+        <rect id="h-bhp" x="140" y="18" width="200" height="6" fill="#ff3b5c"/>
+        <rect id="h-bhp2" x="140" y="18" width="200" height="2" fill="#ff9fb0" opacity=".8"/>
+        <rect id="h-bmk1" x="140" y="17" width="1" height="8" fill="#fff"/><rect id="h-bmk2" x="140" y="17" width="1" height="8" fill="#fff"/>
+      </g>
+
+      <!-- 右上 -->
+      <text id="h-lv" x="472" y="32" class="t" text-anchor="end">第一关</text>
+      <text id="h-time" x="472" y="42" class="t s" text-anchor="end">00:00</text>
+      <text id="h-kill" x="472" y="52" class="t s" text-anchor="end">击杀 0</text>
+      <g id="h-combo" opacity="0"><text id="h-comboN" x="472" y="78" class="t big" text-anchor="end">x10</text><text id="h-comboL" x="472" y="88" class="t s" text-anchor="end">连杀</text></g>
+    </g>
+
+    <!-- 横幅 -->
+    <g id="h-banner" opacity="0">
+      <rect x="0" y="78" width="480" height="36" fill="#000" opacity=".55"/>
+      <text id="h-bn1" x="240" y="97" class="t ban" text-anchor="middle">BANNER</text>
+      <text id="h-bn2" x="240" y="108" class="t s" text-anchor="middle"></text>
+    </g>
+    <text id="h-speech" x="0" y="0" class="t sp" text-anchor="middle"></text>
+  </svg>
+
+  <!-- ===== 触屏 ===== -->
+  <div id="touch">
+    <div id="tj"><div id="tjk"></div></div>
+    <div class="tb" id="tb-fire">射</div>
+    <div class="tb sm" id="tb-jump">跳</div>
+    <div class="tb sm" id="tb-gren">雷</div>
+    <div class="tb sm" id="tb-ult">大招</div>
+    <div class="tb sm" id="tb-swap">切</div>
+    <div class="tb sm" id="tb-dive">砸</div>
+  </div>
+
+  <!-- ===== 菜单层 ===== -->
+  <div id="ui">
+    <div id="btns"><div class="ib" id="btn-pause">Ⅱ</div><div class="ib" id="btn-mute">♪</div></div>
+
+    <div class="screen" id="s-title">
+      <div class="logo"><span>泡</span><span>面</span><span>英</span><span>雄</span></div>
+      <div class="sub">PAOMIAN HERO · 试玩版 · 天津某高校保卫世界特别行动</div>
+      <div class="menu">
+        <button id="m-start">开始游戏</button>
+        <button id="m-endless">无尽模式</button>
+        <button id="m-help">操作说明</button>
+      </div>
+      <div class="foot">键盘鼠标 / 手机触屏均可 · 建议横屏</div>
+    </div>
+
+    <div class="screen" id="s-help">
+      <h2>操作说明</h2>
+      <div class="help">
+        <div><b>移动</b> A / D 或 ← →</div>
+        <div><b>跳跃</b> W / 空格 / K　（空中再按一次可二段…不，是下落攻击）</div>
+        <div><b>射击</b> 鼠标左键（鼠标瞄准）或 J（键盘瞄准：按住 W 向上）</div>
+        <div><b>手雷</b> 鼠标右键 / L</div>
+        <div><b>大招</b> F / I　　<b>切枪</b> Q / 1 2</div>
+        <div><b>下穿平台</b> S　　<b>暂停</b> P / Esc</div>
+        <div class="dim">手机：左下摇杆移动，右下按钮射击（自动瞄准）/ 跳 / 雷 / 大招 / 切 / 砸</div>
+      </div>
+      <button class="back">返回</button>
+    </div>
+
+    <div class="screen" id="s-card">
+      <div class="card-num" id="card-num">第一关</div>
+      <div class="card-name" id="card-name">食堂惊魂夜</div>
+      <div class="card-sub" id="card-sub"></div>
+    </div>
+
+    <div class="screen" id="s-pause">
+      <h2>暂停</h2>
+      <div class="menu">
+        <button id="p-resume">继续</button>
+        <button id="p-restart">重开本关</button>
+        <button id="p-quit">回标题</button>
+      </div>
+    </div>
+
+    <div class="screen" id="s-dead">
+      <h2 class="red">泡面泡汤了</h2>
+      <div class="sub" id="dead-sub">你被黑江教送走了</div>
+      <div class="menu">
+        <button id="d-retry">重试本关</button>
+        <button id="d-quit">回标题</button>
+      </div>
+    </div>
+
+    <div class="screen" id="s-shop">
+      <h2>小卖部 <span class="dim" id="shop-coins">金币 0</span></h2>
+      <div id="shop-tabs"></div>
+      <div id="shop-grid"></div>
+      <button id="shop-go">继续前进</button>
+    </div>
+
+    <div class="screen" id="s-end">
+      <div class="logo small"><span>通</span><span>关</span><span>!</span></div>
+      <div class="sub" id="end-stats"></div>
+      <div class="sub" id="end-rank"></div>
+      <div class="menu">
+        <button id="e-endless">挑战无尽模式</button>
+        <button id="e-quit">回标题</button>
+      </div>
+    </div>
+
+    <div id="dlg">
+      <div id="dlg-who">泡面</div>
+      <div id="dlg-text"></div>
+      <div id="dlg-next">▼</div>
+    </div>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/enemies.js"></script>
+<script src="js/bosses.js"></script>
+<script src="js/player.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
