@@ -43,6 +43,8 @@ const TUNE = {
 
 // ---- 装备 / 武器槽位 ----
 function refreshStats(p) {
+  // 装备槽里只允许放"已购买"的装备：任何绕过商店塞进来的 id 都会被清掉，效果不会凭空生效
+  for (let i = 0; i < p.equipSlots.length; i++) { const id = p.equipSlots[i]; if (id && !p.ownedEq[id]) p.equipSlots[i] = null; }
   for (const id in EQUIPS) p.equip[id] = p.equipSlots.indexOf(id) >= 0;
   p.grenMax = 3 + p.up.grenLv + (p.equip.pants ? 3 + p.eqLvl.pants : 0);
   p.grenCount = Math.min(p.grenCount, p.grenMax);
@@ -141,6 +143,7 @@ function beamTick(p, w, m) {
     if (segDist(c.x, c.y - 9, x1, y1, x2, y2) < 9) { c.hp -= w.dmg * m; c.flash = 0.08; if (c.hp <= 0) breakCrate(c); }
   }
   if (chance(0.6)) FX.px(x2 + rnd(-3, 3), y2 + rnd(-3, 3), rnd(-50, 50), rnd(-50, 50), 0.2, '#7afcff', 2);
+  FX.glow(x1, y1, 4, '#7afcff', 0.06); FX.glow(x2, y2, 5, '#7afcff', 0.07);
   AU.play('beam');
 }
 function fireWeapon(p) {
@@ -157,17 +160,17 @@ function fireWeapon(p) {
     }
     const kick = w.recoil * (p.cds.show > 0 ? 1.25 : 1);
     p.vx -= cs * kick; if (!p.onGround) p.vy -= sn * kick * 0.6;
-    p.kickT = 0.1; FX.smoke(ox, oy, 1, '#fff3d6', 3); AU.play('keys');
+    p.kickT = 0.1; FX.smoke(ox, oy, 1, '#fff3d6', 3); FX.glow(ox, oy, 9, '#fff3d6', 0.08); AU.play('keys');
     return;
   }
   if (id === 'bread') { // 面包火箭弹
     G.bullets.push({ t: 'bread', x: ox, y: oy, vx: cs * w.spd, vy: sn * w.spd, dmg: w.dmg * m, life: 1.3, r: 4, crit: false, boom: w.boom });
-    p.vx -= cs * 45; p.kickT = 0.08; FX.smoke(ox, oy, 2, '#f6f3ea', 4); AU.play('bread');
+    p.vx -= cs * 45; p.kickT = 0.08; FX.smoke(ox, oy, 2, '#f6f3ea', 4); FX.glow(ox, oy, 8, '#ffd24a', 0.1); AU.play('bread');
     return;
   }
   const cm = rollCrit(p), a = a0 + rnd(-w.spread, w.spread), c = Math.cos(a), s = Math.sin(a);
   G.bullets.push({ t: id, x: ox, y: oy, vx: c * w.spd, vy: s * w.spd, dmg: w.dmg * m * cm, life: id === 'noodle' ? 1.1 : 0.8, r: id === 'noodle' ? 4 : 3, crit: cm > 1 });
-  FX.px(ox, oy, c * 30, s * 30, 0.06, '#fff3a0', 3);
+  FX.px(ox, oy, c * 30, s * 30, 0.06, '#fff3a0', 3); FX.glow(ox, oy, id === 'noodle' ? 7 : 5, id === 'noodle' ? '#ffb02e' : '#fff3a0', 0.07);
   if (id === 'lip') FX.shell(p.x, p.y - 14, p.face);
   if (id === 'noodle') FX.px(ox, oy, -c * 20, -s * 20 - 20, 0.2, '#ffb02e', 2);
   AU.play(id);
@@ -335,7 +338,7 @@ function updatePlayer(dt) {
     p.dashDir = mv || p.face; p.dashT = TUNE.dashT; p.dashGap = 0; p.dive = false; p.root = 0; p.slow = 0;
     p.inv = Math.max(p.inv, TUNE.dashIframe); p.dodgeFx = false; p.trailT = 0;
     p.vx = p.dashDir * TUNE.dashSpd; p.vy = 0;
-    FX.smoke(p.x, p.y - 3, 4, '#7afcff', 6); AU.play('dash');
+    FX.smoke(p.x, p.y - 3, 4, '#7afcff', 6); FX.dust(p.x, p.y, 5, -p.dashDir); AU.play('dash');
   }
   else if (p.dive) { p.vx = p.dir * 40; p.vy = 540; }
   else if (mv) { p.dir = mv; if (p.kickT <= 0) p.vx += (mv * maxSp - p.vx) * Math.min(1, dt * 16); }
@@ -346,8 +349,8 @@ function updatePlayer(dt) {
   if (p.onGround) { p.coyote = 0.1; p.airT = 0; } else { p.coyote -= dt; p.airT += dt; }
   if (IN.jp && p.coyote > 0 && p.root <= 0 && !p.dive) {
     p.vy = -(p.equip.nike ? TUNE.jumpV_nike : TUNE.jumpV); p.coyote = 0; p.onGround = false; p.jumpCut = true; p.dashT = 0; AU.play('jump');
-    FX.smoke(p.x, p.y - 1, 2, '#8a84a8', 4);
-  } else if ((IN.dp || (IN.jp && p.airT > 0.16)) && p.equip.nike && !p.dive && !p.onGround) {
+    FX.smoke(p.x, p.y - 1, 2, '#8a84a8', 4); FX.dust(p.x, p.y, 4, 0);
+  } else if ((IN.dp || (IN.jp && p.airT > 0.16)) && p.equip.nike && p.ownedEq.nike && !p.dive && !p.onGround) {
     p.dive = true; p.dashT = 0; FX.text(p.x, p.y - 30, '下砸！', '#ff7a6a', 8, 0.6); AU.play('fan');
   }
   if (p.jumpCut && !IN.jumpHeld && p.vy < -TUNE.jumpCutV) { p.vy = -TUNE.jumpCutV; p.jumpCut = false; }
@@ -362,12 +365,14 @@ function updatePlayer(dt) {
   if (G.barrierX != null && p.x > G.barrierX) { p.x = G.barrierX; if (p.vx > 0) p.vx = 0; }
   p.x = clamp(p.x, minX, maxX);
   p.onGround = false; p.plat = null;
+  const fallV = p.vy;
   if (p.vy >= 0 && p.dropT <= 0) {
     for (const pl of lv.plats) {
       if (p.x > pl.x - 3 && p.x < pl.x + pl.w + 3 && prevY <= pl.y + 0.5 && p.y >= pl.y) { p.y = pl.y; p.vy = 0; p.onGround = true; p.plat = pl; break; }
     }
   }
   if (p.y >= GROUND) { p.y = GROUND; if (p.vy > 0) p.vy = 0; p.onGround = true; }
+  if (p.onGround && fallV > 150) FX.dust(p.x, p.y, fallV > 400 ? 7 : 4, 0);
   if (p.dive && p.onGround) {
     p.dive = false;
     const dmg = 30 * (1 + 0.5 * (p.eqLvl.nike - 1));
@@ -738,20 +743,20 @@ function shopItems() {
       buy() { p.owned[id] = true; if (!p.weapons.includes(id)) { if (p.weapons.length < 2) p.weapons.push(id); else p.weapons[p.wcur] = id; } }
     });
     else {
-      const btns = [];
-      if (lv < 5) btns.push({ a: 'up', t: '升级 ¥' + [0, 100, 160, 240, 340][lv], no: p.coins < [0, 100, 160, 240, 340][lv] });
+      const btns = [], upP = lv < 5 ? [0, 100, 160, 240, 340][lv] : 0;
+      if (lv < 5) btns.push({ a: 'up', t: '升级 ¥' + upP, no: p.coins < upP });
       btns.push({ a: 's0', t: '主手', sel: p.weapons[0] === id }); btns.push({ a: 's1', t: '副手', sel: p.weapons[1] === id });
-      it.push({ cat: '武器', icon: id, wid: id, btns, name: w.name, desc: `【${w.cls}】` + w.desc + (lv < 5 ? '｜' + upDesc(id) : '｜已满级'), price: 0, lv: 'Lv.' + lv, can: true, buy() { if (lv < 5) p.wlvl[id]++; } });
+      it.push({ cat: '武器', icon: id, wid: id, btns, name: w.name, desc: `【${w.cls}】` + w.desc + (lv < 5 ? '｜' + upDesc(id) : '｜已满级'), price: 0, upPrice: upP, lv: 'Lv.' + lv, can: true, buy() { if (lv < 5) p.wlvl[id]++; } });
     }
   }
   for (const id of EORDER) {
     const e = EQUIPS[id], lv = p.eqLvl[id], on = p.equip[id], free = p.equipSlots.indexOf(null) >= 0;
     if (!p.ownedEq[id]) it.push({ cat: '装备', icon: id, name: e.name, desc: e.desc, price: EPRICE[id], can: true, buy() { p.ownedEq[id] = true; const f = p.equipSlots.indexOf(null); if (f >= 0) p.equipSlots[f] = id; refreshStats(p); p.cds[id] = 1; } });
     else {
-      const btns = [];
-      if (lv < 3) btns.push({ a: 'up', t: '升级 ¥' + [0, 130, 220][lv], no: p.coins < [0, 130, 220][lv] });
+      const btns = [], upP = lv < 3 ? [0, 130, 220][lv] : 0;
+      if (lv < 3) btns.push({ a: 'up', t: '升级 ¥' + upP, no: p.coins < upP });
       btns.push({ a: 'tg', t: on ? '卸下' : free ? '装备' : '槽满', sel: on, no: !on && !free });
-      it.push({ cat: '装备', icon: id, eid: id, btns, name: e.name, desc: e.desc + (lv < 3 ? '｜升级：' + eqUpDesc(id) : '｜已满级'), price: 0, lv: 'Lv.' + lv, can: true, buy() { if (lv < 3) p.eqLvl[id]++; } });
+      it.push({ cat: '装备', icon: id, eid: id, btns, name: e.name, desc: e.desc + (lv < 3 ? '｜升级：' + eqUpDesc(id) : '｜已满级'), price: 0, upPrice: upP, lv: 'Lv.' + lv, can: true, buy() { if (lv < 3) p.eqLvl[id]++; } });
     }
   }
   for (const id of ['choc', 'board', 'dumb']) {
@@ -779,6 +784,7 @@ function shopAct(p, it, act) {
   }
   if (act === 'tg') {
     const id = it.eid, s = p.equipSlots.indexOf(id);
+    if (!id || !p.ownedEq[id]) return false; // 没买过的装备不能穿上
     if (s >= 0) p.equipSlots[s] = null;
     else { const f = p.equipSlots.indexOf(null); if (f < 0) return false; p.equipSlots[f] = id; p.cds[id] = 1; }
     refreshStats(p); return true;

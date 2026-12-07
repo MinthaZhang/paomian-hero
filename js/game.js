@@ -27,6 +27,7 @@ function resetStats() { G.stats = { kills: 0, coins: 0, time: 0, dmg: 0, deaths:
 // ---------- 流程 ----------
 function toTitle() {
   G.mode = 'story'; G.p = null; G.lv = buildLevel(0); clearWorld(); FX.reset(G.lv.len); G.cam = 0; G.t = 0;
+  POST.bind(G.lv);
   setState('title'); setMusic('title');
 }
 function startStory() {
@@ -35,7 +36,7 @@ function startStory() {
 }
 function startLevel(idx, retry) {
   G.levelIdx = idx; const lv = G.lv = buildLevel(idx);
-  clearWorld(); FX.reset(lv.len);
+  clearWorld(); FX.reset(lv.len); POST.bind(lv);
   const p = G.p; p.x = 50; p.y = GROUND; p.vx = p.vy = 0; p.dead = false; p.deadT = 0; p.inv = 1; p.dive = false; p.root = p.slow = p.rev = p.burn = 0;
   p.dashT = 0; p.dashGap = 0; p.trail.length = 0; p.meds = p.medMax; p.medT = 0;
   p.cds.dance = 0; p.cds.show = 0; p.cds.charge = 0; p.cds.silence = 0; p.chargeShot = false; p.beam = false; G.dance = null; refreshStats(p);
@@ -54,7 +55,7 @@ function restartLevel() { if (G.mode === 'endless') startEndless(); else startLe
 function spawnBoss(id) {
   const lv = G.lv, b = mkBoss(id, lv.len - 110);
   G.enemies.push(b); G.boss = b; setMusic('boss');
-  UI.banner(b.name, 'BOSS 来袭', 2.2); AU.play('roar'); FX.shake(6);
+  UI.banner(b.name, 'BOSS 来袭', 2.2); AU.play('roar'); FX.shake(6); POST.pulse = 1;
   return b;
 }
 function onBossDead(b) {
@@ -101,6 +102,7 @@ function onDead() {
 function startEndless() {
   G.mode = 'endless'; G.p = newPlayer(); resetStats(); G.wave = 0;
   G.lv = buildEndless(); clearWorld(); FX.reset(G.lv.len); G.lv.lock = true; G.cam = 0; G.waveActive = false;
+  POST.bind(G.lv);
   setState('card'); UI.card('无尽模式', '无尽轮回', '看看你能撑多久'); setMusic('endless');
   after(1.5, nextWave);
 }
@@ -180,14 +182,15 @@ function update(dt) {
 function render(dt) {
   const g = GCTX, lv = G.lv; if (!lv) return;
   const s = FX.shakeAmt, cam = clamp(Math.round(G.cam + (s ? rnd(-s, s) : 0)), 0, Math.max(0, lv.len - W)), camY = s ? Math.round(rnd(-s, s) * 0.6) : 0;
-  g.save(); g.translate(0, camY);
+  g.save(); g.translate(0, camY); g.imageSmoothingEnabled = false;
   drawBG(g, lv, cam, G.t);
   if (FX.decal) g.drawImage(FX.decal, -cam, 0);
   drawZones(g, cam); drawObjs(g, cam); drawPickups(g, cam); drawEnemies(g, cam);
   if (G.p) drawPlayer(g, cam);
   drawBullets(g, cam); drawEB(g, cam); drawProjs(g, cam);
   for (const c of G.cars) drawEvo(g, c.x - cam, c.y, c.dir, c.anim);
-  FX.draw(g, cam);
+  FX.draw(g, cam); FX.drawGlow(g, cam); FX.drawAmb(g, cam, G.t);
+  POST.drawFore(g, cam);
   if (G.barrierX != null) {
     const bx = Math.round(G.barrierX - cam);
     g.fillStyle = 'rgba(107,255,122,.25)'; g.fillRect(bx - 3, 0, 6, GROUND);
@@ -202,12 +205,14 @@ function render(dt) {
     else if (ex > W + 6) { g.fillStyle = '#ff3b5c'; g.fillRect(W - 4, ey - 2, 2, 4); g.fillRect(W - 6, ey - 1, 2, 2); g.fillRect(W - 8, ey, 1, 1); }
   }
   g.restore();
+  POST.apply(g, dt);
   TX.clearRect(0, 0, 960, 540); TX.save(); TX.scale(2, 2); FX.drawTexts(TX, cam); TX.restore();
   UI.update(dt);
 }
 function frame(ts) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.033, Math.max(0.001, (ts - lastTS) / 1000)); lastTS = ts;
+  const raw = ts - lastTS, dt = Math.min(0.033, Math.max(0.001, raw / 1000)); lastTS = ts;
+  POST.tick(raw);
   update(dt); render(dt);
 }
 
@@ -232,6 +237,7 @@ function initInput() {
     switch (e.code) {
       case 'KeyJ': IN.fire = true; IN.aimMode = 'keys'; IN.tap = true; break;
       case 'KeyC': case 'KeyB': openLoadout(); break;
+      case 'KeyG': { const s = POST.cycle(); UI.fxLabel(); if (G.state === 'play') UI.banner('画质：' + s, '按 G 切换 · 掉帧会自动降档', 1.4); AU.play('ui'); break; }
       case 'KeyL': IN.gp = true; break;
       case 'KeyF': case 'KeyI': IN.up_ = true; break;
       case 'KeyQ': case 'Tab': IN.sp = true; break;
@@ -298,7 +304,7 @@ function resize() { const w = document.getElementById('wrap'); w.style.fontSize 
 function init() {
   GCTX = document.getElementById('game').getContext('2d');
   TX = document.getElementById('txt').getContext('2d');
-  buildSprites(); UI.init(); initInput(); initTouch();
+  buildSprites(); POST.init(); UI.init(); initInput(); initTouch();
   resize(); addEventListener('resize', resize);
   toTitle();
   requestAnimationFrame(ts => { lastTS = ts; requestAnimationFrame(frame); });

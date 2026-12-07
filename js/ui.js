@@ -4,7 +4,7 @@ const UI = {
   init() {
     const ids = ['hud', 'h-vig', 'h-flash', 'h-main', 'h-hp', 'h-hp2', 'h-hptxt', 'h-coin', 'h-ulttxt', 'h-crit', 'h-threat', 'h-w0', 'h-w1', 'h-w0i', 'h-w1i', 'h-w0a', 'h-w1a',
       'h-e0', 'h-e1', 'h-e2', 'h-e0i', 'h-e1i', 'h-e2i', 'h-e0c', 'h-e1c', 'h-e2c', 'h-gi', 'h-gn', 'h-boss', 'h-bname', 'h-bhp', 'h-bhp2', 'h-bmk1', 'h-bmk2', 'h-lv', 'h-time', 'h-kill',
-      'h-combo', 'h-comboN', 'h-comboL', 'h-banner', 'h-bn1', 'h-bn2', 'h-speech', 'dlg', 'dlg-who', 'dlg-text', 'shop-grid', 'shop-tabs', 'shop-coins', 'end-stats', 'end-rank', 'dead-sub', 'touch', 'tb-dive',
+      'h-combo', 'h-comboN', 'h-comboL', 'h-banner', 'h-bn1', 'h-bn2', 'h-speech', 'dlg', 'dlg-who', 'dlg-text', 'shop-grid', 'shop-tabs', 'shop-coins', 'shop-msg', 'end-stats', 'end-rank', 'dead-sub', 'touch', 'tb-dive',
       'lo-canvas', 'lo-list', 'lo-detail', 'lo-stats'];
     for (const id of ids) this.e[id] = document.getElementById(id);
     this.e.meds = document.getElementById('meds');
@@ -17,6 +17,8 @@ const UI = {
     on('m-start', () => startStory()); on('m-endless', () => startEndless()); on('m-help', () => this.show('s-help'));
     const back = document.querySelector('#s-help .back'); if (back) back.addEventListener('click', () => this.show('s-title'));
     on('p-resume', togglePause); on('p-restart', restartLevel); on('p-quit', toTitle); on('p-loadout', openLoadout);
+    on('m-fx', () => { POST.cycle(); this.fxLabel(); }); on('p-fx', () => { POST.cycle(); this.fxLabel(); });
+    this.fxLabel();
     on('d-retry', restartLevel); on('d-quit', toTitle);
     on('shop-go', () => this.closeShop()); on('shop-loadout', openLoadout);
     on('e-endless', startEndless); on('e-quit', toTitle);
@@ -33,6 +35,7 @@ const UI = {
     this.e['lo-detail'].addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (b) this.loadoutAct(b.dataset.act); });
   },
   show(id) { document.querySelectorAll('#ui .screen').forEach(s => s.classList.toggle('on', s.id === id)); },
+  fxLabel() { const s = '画质：' + POST.label(); for (const id of ['m-fx', 'p-fx']) { const el = document.getElementById(id); if (el) el.textContent = s; } },
   hideAll() { document.querySelectorAll('#ui .screen').forEach(s => s.classList.remove('on')); },
   text(id, v) { if (this.c[id] !== v) { this.c[id] = v; this.e[id].textContent = v; } },
   attr(id, k, v) { const key = id + k; if (this.c[key] !== v) { this.c[key] = v; this.e[id].setAttribute(k, v); } },
@@ -70,14 +73,21 @@ const UI = {
   buyItem(i, act) {
     const it = this.curItems[i], p = G.p; if (!it) return;
     if (act) { // 按钮：升级 / 主副手 / 装备卸下 / 换手雷
-      if (act === 'up') { if (!it.can || p.coins < it.price) { AU.play('deny'); return; } p.coins -= it.price; it.buy(); AU.play('buy'); }
+      if (act === 'up') { // 升级价格记在 upPrice 上（卡片本身的 price 是 0，不能拿来扣费）
+        const pr = it.upPrice || 0;
+        if (!it.can || p.coins < pr) { AU.play('deny'); this.shopMsg('金币不够，升级失败'); return; }
+        p.coins -= pr; it.buy(); AU.play('buy'); this.shopMsg(`已升级：${it.name}　-${pr} 金币`);
+      }
       else if (shopAct(p, it, act)) AU.play('ui'); else AU.play('deny');
       this.renderShop(); return;
     }
     if (it.btns) return; // 有按钮的卡片：点卡片本身不触发购买
-    if (!it.can || p.coins < it.price) { AU.play('deny'); return; }
-    p.coins -= it.price; it.buy(); AU.play('buy'); this.renderShop();
+    if (!it.can || p.coins < it.price) { AU.play('deny'); this.shopMsg('金币不够，买不了'); return; }
+    p.coins -= it.price; it.buy(); AU.play('buy');
+    this.shopMsg(it.price ? `已购买：${it.name}　-${it.price} 金币` : `已获得：${it.name}`);
+    this.renderShop();
   },
+  shopMsg(s) { const el = this.e['shop-msg']; if (!el) return; el.textContent = s; clearTimeout(this.msgT); this.msgT = setTimeout(() => { el.textContent = ''; }, 2600); },
   // ---------- 装备页面 ----------
   renderLoadout() {
     const p = G.p, e = this.e; if (!p) return;
@@ -184,6 +194,6 @@ const UI = {
     const low = r < 0.3 && !p.dead ? 0.35 + Math.sin(G.t * 8) * 0.15 : 0;
     e['h-vig'].setAttribute('opacity', Math.max(low, p.inv > 0.45 ? 0.5 : 0).toFixed(2));
     this.attr('h-main', 'opacity', p.dead ? 0.4 : 1);
-    if (e['tb-dive']) e['tb-dive'].style.display = p.equip.nike ? 'flex' : 'none';
+    if (e['tb-dive']) e['tb-dive'].style.display = (p.equip.nike && p.ownedEq.nike) ? 'flex' : 'none';
   }
 };

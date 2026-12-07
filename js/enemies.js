@@ -49,15 +49,17 @@ function shootAt(e, p, spd, dmg, c, r = 3, o = {}) {
   const ox = e.x + (e.dir || 1) * 6, oy = e.y - e.h + 6;
   let a = Math.atan2(p.y - (p === G.p ? 12 : p.h / 2) - oy, p.x - ox) + (o.ang || 0);
   if (o.flat) a = (e.dir || 1) > 0 ? 0 : Math.PI;
-  G.eb.push({ x: ox, y: oy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r, dmg, c, life: o.life || 4, type: o.type || 'orb', g: o.g || 0, hom: o.hom || 0, slow: o.slow || 0, root: o.root || 0, burn: o.burn || 0, rev: o.rev || 0, foe: p !== G.p, through: !!o.through });
+  const foe = p !== G.p; // 打的是自己人：子弹要能命中敌人，且追踪弹要追敌人而不是玩家
+  G.eb.push({ x: ox, y: oy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r, dmg, c, life: o.life || 4, type: o.type || 'orb', g: o.g || 0, hom: o.hom || 0, slow: o.slow || 0, root: o.root || 0, burn: o.burn || 0, rev: o.rev || 0, foe, own: e, tg: foe ? p : null, homT: foe ? 3.2 : 0, through: !!o.through });
 }
 
 // ---------- 目标：迷茫的敌人会打自己人 ----------
 function tgtOf(e) {
   if (e.confuse > 0) {
-    if (e.tg && !e.tg.dead && e.tg !== e && !e.tg.boss) return e.tg;
+    if (e.tg && !e.tg.dead && e.tg !== e && !e.tg.hidden) return e.tg;
     let best = null, bd = 1e9;
-    for (const o of G.enemies) { if (o === e || o.dead || o.boss || o.hidden || o.confuse > 0) continue; const d = dist(o.x, o.y, e.x, e.y); if (d < bd) { bd = d; best = o; } }
+    // 迷雾里大家都在迷茫，所以别的迷茫怪同样可以当目标，否则整片迷雾只会原地罚站
+    for (const o of G.enemies) { if (o === e || o.dead || o.hidden) continue; const d = dist(o.x, o.y, e.x, e.y); if (d < bd) { bd = d; best = o; } }
     e.tg = best; return best;
   }
   return G.p;
@@ -65,7 +67,8 @@ function tgtOf(e) {
 function hitT(t, dmg, srcX, kb, o) {
   if (!t) return false;
   if (t === G.p) return hurtPlayer(dmg, srcX, kb, o);
-  return dmgEnemy(t, dmg, t.x >= srcX ? 1 : -1, { kb: kb || 60, blood: 3 });
+  // 敌人打敌人：不能让 BOSS 的反伤弹到玩家身上
+  return dmgEnemy(t, dmg, t.x >= srcX ? 1 : -1, { kb: kb || 60, blood: 3, noReflect: true });
 }
 
 // ---------- 伤害 / 击杀 ----------
@@ -181,7 +184,7 @@ const AI = {
     e.anim += dt * 6; e.cd -= dt;
     if (e.cd <= 0) {
       let best = null, bd = 1e9;
-      for (const o of G.enemies) { if (o === e || o.dead || o.boss || o.hp >= o.maxhp) continue; const d = dist(o.x, o.y, e.x, e.y); if (d < 160 && d < bd) { bd = d; best = o; } }
+      if (p === G.p) for (const o of G.enemies) { if (o === e || o.dead || o.boss || o.hp >= o.maxhp) continue; const d = dist(o.x, o.y, e.x, e.y); if (d < 160 && d < bd) { bd = d; best = o; } } // 迷茫时不奶自己人，改成开火
       if (best) {
         best.hp = Math.min(best.maxhp, best.hp + 25); e.cd = 2.2;
         FX.beam(e.x, e.y - 12, best.x, best.y - best.h / 2, 3, '#5bff6a', 0.35);
@@ -225,6 +228,7 @@ const AI = {
     e.x += e.dir * sp * dt; e.anim += dt * 12;
     if (e.onGround && dy < -28 && Math.abs(dx) < 60 && chance(dt * 2)) e.vy = -330;
     if (p === G.p && Math.abs(dx) < 20 && Math.abs(dy) < 22 && !p.dead) { e.fuse = 0.5; FX.text(e.x, e.y - e.h - 8, '一起上天！', '#ff7a6a', 8, 0.6); AU.play('warn'); }
+    else if (p !== G.p && Math.abs(dx) < 20 && Math.abs(dy) < 22 && !p.dead) { e.fuse = 0.5; FX.text(e.x, e.y - e.h - 8, '自己人？炸！', '#ffd24a', 8, 0.6); AU.play('warn'); }
   },
   // 巫师：追踪咒弹 + 在玩家脚下放试剂池（环境 dot）
   warlock(e, dt, p, sp) {
@@ -272,7 +276,7 @@ const AI = {
       return;
     }
     if (e.cd <= 0 && adx < 270 && !p.dead) { e.cd = rnd(2.6, 3.6); e.st = 'shout'; e.stT = 0; FX.text(e.x, e.y - e.h - 10, pick(['信黑江得永生！', '进群送鸡蛋！', '黑江黑江教我飞翔！']), '#b6ff3a', 8, 1.0); AU.play('roar'); return; }
-    if (e.cd2 <= 0) { e.cd2 = 8; if (countMinions() < 6) { for (let i = 0; i < 2; i++) spawnEnemy('melee', clamp(e.x + rnd(-30, 30), e.minX || 8, e.maxX || 4000), -10); FX.ring(e.x, e.y - 10, 2, 26, 0.4, '#b6ff3a'); } }
+    if (e.cd2 <= 0) { e.cd2 = 8; if (p === G.p && countMinions() < 6) { for (let i = 0; i < 2; i++) spawnEnemy('melee', clamp(e.x + rnd(-30, 30), e.minX || 8, e.maxX || 4000), -10); FX.ring(e.x, e.y - 10, 2, 26, 0.4, '#b6ff3a'); } }
   }
 };
 
@@ -292,14 +296,20 @@ function updateEnemies(dt) {
       if (e.shockT <= 0) { e.shockT = 0.4; dmgEnemy(e, e.shockDps * 0.4, 0, { quiet: true, blood: 1, c: '#fff3a0' }); if (e.dead) continue; }
     }
     if (e.slow > 0) e.slow -= dt;
+    if (e.confuse > 0) { e.confuse -= dt; if (e.confuse <= 0) { e.confuse = 0; e.tg = null; } }
     if (e.para > 0) { e.para -= dt; if (chance(dt * 22)) FX.spark(e.x + rnd(-6, 6), e.y - rnd(2, e.h), '#fff3a0', 1, 60, 0); }
-    else if (e.confuse > 0) { // 迷茫：不行动，头上冒问号
-      e.confuse -= dt;
-      if (chance(dt * 5)) FX.text(e.x + rnd(-4, 4), e.y - e.h - 6, '？', '#ffd24a', 9, 0.7, -20);
-      if (e.boss && chance(dt * 8)) FX.px(e.x + rnd(-10, 10), e.y - rnd(4, e.h), rnd(-10, 10), -30, 0.4, '#ffd24a', 2);
+    else if (e.boss) {
+      if (e.confuse > 0) { // BOSS 迷茫：原地不动
+        if (chance(dt * 8)) FX.px(e.x + rnd(-10, 10), e.y - rnd(4, e.h), rnd(-10, 10), -30, 0.4, '#ffd24a', 2);
+      } else BOSS[e.id].update(e, dt);
     }
-    else if (e.boss) BOSS[e.id].update(e, dt);
-    else { const t = tgtOf(e); if (t && !t.dead) AI[e.type](e, dt, t, e.spd * (e.slow > 0 ? 0.45 : 1)); else if (e.confuse > 0) e.anim += dt * 2; }
+    else if (e.confuse > 0) { // 迷茫：调转枪口打自己人
+      const t = tgtOf(e);
+      if (t) AI[e.type](e, dt, t, e.spd * (e.slow > 0 ? 0.45 : 1));
+      else e.anim += dt * 2; // 场上只剩它一个：原地冒问号
+      if (chance(dt * 5)) FX.text(e.x + rnd(-4, 4), e.y - e.h - 6, '？', '#ffd24a', 9, 0.7, -20);
+    }
+    else { const t = G.p; if (t && !t.dead) AI[e.type](e, dt, t, e.spd * (e.slow > 0 ? 0.45 : 1)); }
     if (!e.fly && !e.float) { e.vy += 900 * dt; e.y += e.vy * dt; if (e.y >= GROUND) { e.y = GROUND; e.vy = 0; e.onGround = true; } else e.onGround = false; }
     if (e.minX != null && e.x < e.minX) e.x = e.minX; if (e.maxX != null && e.x > e.maxX) e.x = e.maxX;
   }
@@ -313,13 +323,13 @@ function updateEB(dt) {
     const b = G.eb[i]; b.life -= dt;
     b.vy += (b.g || 0) * dt;
     if (b.tg) { b.homT -= dt; if (b.homT <= 0) { b.hom = b.homBack || 0; b.tg = null; } }
-    if (b.hom) { const tg = b.tg || p, a = Math.atan2(tg.y - tg.h / 2 - b.y, tg.x - b.x), cur = Math.atan2(b.vy, b.vx), sp = Math.hypot(b.vx, b.vy); let d = a - cur; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; const na = cur + clamp(d, -b.hom * dt, b.hom * dt); b.vx = Math.cos(na) * sp; b.vy = Math.sin(na) * sp; }
+    if (b.hom) { const tg = b.tg || (b.foe ? null : p); if (tg) { const a = Math.atan2(tg.y - tg.h / 2 - b.y, tg.x - b.x), cur = Math.atan2(b.vy, b.vx), sp = Math.hypot(b.vx, b.vy); let d = a - cur; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; const na = cur + clamp(d, -b.hom * dt, b.hom * dt); b.vx = Math.cos(na) * sp; b.vy = Math.sin(na) * sp; } }
     b.x += b.vx * dt; b.y += b.vy * dt;
     let hit = false;
-    if (b.foe) { // 被迷茫的敌人打出的子弹：打自己人
+    if (b.foe) { // 被迷茫的敌人打出的子弹：打自己人（不伤开枪的那个）
       for (const e of G.enemies) {
-        if (e.dead || e.hidden || e.confuse > 0) continue;
-        if (b.x + b.r > e.x - e.w / 2 && b.x - b.r < e.x + e.w / 2 && b.y + b.r > e.y - e.h && b.y - b.r < e.y) { dmgEnemy(e, b.dmg, b.vx >= 0 ? 1 : -1, { kb: 60, blood: 3, pierce: true }); hit = true; break; }
+        if (e.dead || e.hidden || e === b.own) continue;
+        if (b.x + b.r > e.x - e.w / 2 && b.x - b.r < e.x + e.w / 2 && b.y + b.r > e.y - e.h && b.y - b.r < e.y) { dmgEnemy(e, b.dmg, b.vx >= 0 ? 1 : -1, { kb: 60, blood: 3, pierce: true, noReflect: true }); hit = true; break; }
       }
     } else if (!p.dead && b.x + b.r > p.x - 5 && b.x - b.r < p.x + 5 && b.y + b.r > p.y - 22 && b.y - b.r < p.y) {
       hit = hurtPlayer(b.dmg, b.x, b.kb || 90, { slow: b.slow, root: b.root, burn: b.burn, rev: b.rev });

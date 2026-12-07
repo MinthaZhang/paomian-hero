@@ -120,6 +120,7 @@
         <button id="m-start">开始游戏</button>
         <button id="m-endless">无尽模式</button>
         <button id="m-help">操作说明</button>
+        <button id="m-fx">画质：自动（高）</button>
       </div>
       <div class="foot">键盘鼠标 / 手机触屏均可 · 建议横屏 · 共两章 7 关</div>
     </div>
@@ -134,7 +135,8 @@
         <div><b>射击</b> 鼠标左键（鼠标瞄准）或 J（键盘瞄准：按住 W 向上）</div>
         <div><b>手雷</b> 鼠标右键 / L</div>
         <div><b>大招</b> F / I　　<b>切枪</b> Q / 1 2</div>
-        <div><b>下穿平台</b> S　　<b>暂停</b> P / Esc　　<b>装备页面</b> C / B 或右上角"装"</div>
+        <div><b>下穿平台</b> S　　<b>暂停</b> P / Esc　　<b>装备页面</b> C / B 或右上角"装"　　<b>画质</b> G</div>
+        <div class="dim">画质：辉光 / 暗角 / 色彩分级 / 景深 / 前景视差，共四档；默认自动，帧率低于约 42 帧会自动降一档</div>
         <div class="dim">所有武器无限子弹。激光 &lt; 手枪 &lt; 连发步枪 &lt; 霰弹枪 暴击率依次提升；泡面桶、20 元面包是特殊武器，不暴击</div>
         <div class="dim">手机：左下摇杆移动；右下 射 / 跳 / 闪 / 雷 / 大招 / 切 / 砸；回血点左上角回血包或"药"键</div>
       </div>
@@ -152,6 +154,7 @@
       <div class="menu">
         <button id="p-resume">继续</button>
         <button id="p-loadout">装备</button>
+        <button id="p-fx">画质：自动（高）</button>
         <button id="p-restart">重开本关</button>
         <button id="p-quit">回标题</button>
       </div>
@@ -167,7 +170,7 @@
     </div>
 
     <div class="screen" id="s-shop">
-      <h2>小卖部 <span class="dim" id="shop-coins">金币 0</span></h2>
+      <h2>小卖部 <span class="dim" id="shop-coins">金币 0</span> <span class="dim" id="shop-msg"></span></h2>
       <div id="shop-tabs"></div>
       <div id="shop-grid"></div>
       <div class="row"><button id="shop-loadout">装备</button><button id="shop-go">继续前进</button></div>
@@ -207,6 +210,7 @@
 <script src="js/core.js"></script>
 <script src="js/sprites.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/post.js"></script>
 <script src="js/levels.js"></script>
 <script src="js/enemies.js"></script>
 <script src="js/bosses.js"></script>
