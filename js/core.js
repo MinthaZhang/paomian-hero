@@ -50,6 +50,7 @@ const AU = (() => {
     coin() { tone(1320, 0.05, 'square', 0.08); tone(1760, 0.09, 'square', 0.08, 0, 0.05); },
     pickup() { tone(660, 0.06, 'square', 0.1); tone(990, 0.09, 'square', 0.1, 0, 0.06); },
     jump() { tone(330, 0.11, 'square', 0.08, 300); },
+    dash() { noise(0.16, 0.2, 1800, 2400, 0, 'bandpass'); tone(620, 0.09, 'square', 0.06, 380); },
     hurt() { tone(210, 0.22, 'sawtooth', 0.22, -130); noise(0.1, 0.15, 700); },
     laser() { tone(1500, 0.5, 'sawtooth', 0.18, -1250); noise(0.45, 0.2, 3200, -2600); },
     splash() { noise(0.7, 0.3, 500, 500); tone(200, 0.3, 'triangle', 0.15, -120); },

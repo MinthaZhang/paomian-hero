@@ -34,13 +34,13 @@
 
     <g id="h-main">
       <!-- HP -->
-      <rect x="7" y="7" width="94" height="10" fill="#000"/>
-      <rect x="8" y="8" width="92" height="8" fill="#3a1020"/>
-      <rect id="h-hp" x="8" y="8" width="92" height="8" fill="#ff3b5c"/>
-      <rect id="h-hp2" x="8" y="8" width="92" height="2" fill="#ff9fb0" opacity=".8"/>
-      <text id="h-hptxt" x="9" y="25" class="t">HP 100/100</text>
-      <use href="#i-coin" x="66" y="17" width="9" height="9"/>
-      <text id="h-coin" x="77" y="25" class="t y">0</text>
+      <rect x="7" y="6" width="124" height="12" fill="#000"/>
+      <rect x="8" y="7" width="122" height="10" fill="#3a1020"/>
+      <rect id="h-hp" x="8" y="7" width="122" height="10" fill="#ff3b5c"/>
+      <rect id="h-hp2" x="8" y="7" width="122" height="3" fill="#ff9fb0" opacity=".8"/>
+      <text id="h-hptxt" x="9" y="27" class="t">HP 150/150</text>
+      <use href="#i-coin" x="70" y="19" width="9" height="9"/>
+      <text id="h-coin" x="81" y="27" class="t y">0</text>
       <text id="h-ulttxt" x="75" y="39" class="t s">大招: 就绪</text>
 
       <!-- 武器 -->
@@ -84,15 +84,25 @@
     <div id="tj"><div id="tjk"></div></div>
     <div class="tb" id="tb-fire">射</div>
     <div class="tb sm" id="tb-jump">跳</div>
+    <div class="tb sm" id="tb-dash">闪</div>
     <div class="tb sm" id="tb-gren">雷</div>
     <div class="tb sm" id="tb-ult">大招</div>
     <div class="tb sm" id="tb-swap">切</div>
     <div class="tb sm" id="tb-dive">砸</div>
+    <div class="tb sm" id="tb-med">药</div>
   </div>
 
   <!-- ===== 菜单层 ===== -->
   <div id="ui">
     <div id="btns"><div class="ib" id="btn-pause">Ⅱ</div><div class="ib" id="btn-mute">♪</div></div>
+
+    <!-- 常驻回血包：点一下回血 -->
+    <div id="meds">
+      <div class="med"><svg viewBox="0 0 16 16"><use href="#i-med"/></svg></div>
+      <div class="med"><svg viewBox="0 0 16 16"><use href="#i-med"/></svg></div>
+      <div class="med"><svg viewBox="0 0 16 16"><use href="#i-med"/></svg></div>
+      <span class="medk">回血 R</span>
+    </div>
 
     <div class="screen" id="s-title">
       <div class="logo"><span>泡</span><span>面</span><span>英</span><span>雄</span></div>
@@ -109,12 +119,14 @@
       <h2>操作说明</h2>
       <div class="help">
         <div><b>移动</b> A / D 或 ← →</div>
-        <div><b>跳跃</b> W / 空格 / K　（空中再按一次可二段…不，是下落攻击）</div>
+        <div><b>跳跃</b> W / 空格 / K　（按得越久跳得越高，能跳上所有平台）</div>
+        <div><b>闪避</b> Shift / E / 鼠标中键　冲刺期间无敌，没有冷却</div>
+        <div><b>回血</b> R / H 或点击左上角回血包　（常驻 3 个，每关补满）</div>
         <div><b>射击</b> 鼠标左键（鼠标瞄准）或 J（键盘瞄准：按住 W 向上）</div>
         <div><b>手雷</b> 鼠标右键 / L</div>
         <div><b>大招</b> F / I　　<b>切枪</b> Q / 1 2</div>
         <div><b>下穿平台</b> S　　<b>暂停</b> P / Esc</div>
-        <div class="dim">手机：左下摇杆移动，右下按钮射击（自动瞄准）/ 跳 / 雷 / 大招 / 切 / 砸</div>
+        <div class="dim">手机：左下摇杆移动；右下 射 / 跳 / 闪 / 雷 / 大招 / 切 / 砸；回血点左上角回血包或"药"键</div>
       </div>
       <button class="back">返回</button>
     </div>

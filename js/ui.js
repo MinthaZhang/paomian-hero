@@ -6,6 +6,12 @@ const UI = {
       'h-e0', 'h-e1', 'h-e2', 'h-e0c', 'h-e1c', 'h-e2c', 'h-gi', 'h-gn', 'h-boss', 'h-bname', 'h-bhp', 'h-bhp2', 'h-bmk1', 'h-bmk2', 'h-lv', 'h-time', 'h-kill',
       'h-combo', 'h-comboN', 'h-comboL', 'h-banner', 'h-bn1', 'h-bn2', 'h-speech', 'dlg', 'dlg-who', 'dlg-text', 'shop-grid', 'shop-tabs', 'shop-coins', 'end-stats', 'end-rank', 'dead-sub', 'touch', 'tb-dive'];
     for (const id of ids) this.e[id] = document.getElementById(id);
+    this.e.meds = document.getElementById('meds');
+    this.medEls = this.e.meds ? Array.from(this.e.meds.querySelectorAll('.med')) : [];
+    if (this.e.meds) { // 回血包：点图标回血，且不触发射击
+      ['mousedown', 'touchstart', 'pointerdown'].forEach(t => this.e.meds.addEventListener(t, ev => ev.stopPropagation(), { passive: true }));
+      this.e.meds.addEventListener('click', ev => { ev.stopPropagation(); AU.init(); useMed(); });
+    }
     const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', ev => { ev.stopPropagation(); AU.init(); AU.play('ui'); fn(); }); };
     on('m-start', () => startStory()); on('m-endless', () => startEndless()); on('m-help', () => this.show('s-help'));
     const back = document.querySelector('#s-help .back'); if (back) back.addEventListener('click', () => this.show('s-title'));
@@ -23,7 +29,7 @@ const UI = {
   hideAll() { document.querySelectorAll('#ui .screen').forEach(s => s.classList.remove('on')); },
   text(id, v) { if (this.c[id] !== v) { this.c[id] = v; this.e[id].textContent = v; } },
   attr(id, k, v) { const key = id + k; if (this.c[key] !== v) { this.c[key] = v; this.e[id].setAttribute(k, v); } },
-  hud(on) { this.e.hud.style.display = on ? 'block' : 'none'; },
+  hud(on) { this.e.hud.style.display = on ? 'block' : 'none'; if (this.e.meds) this.e.meds.classList.toggle('on', on); },
   banner(str, sub = '', dur = 1.7) { this.e['h-bn1'].textContent = str; this.e['h-bn2'].textContent = sub; this.bannerT = dur; this.c.bt = dur; },
   clearBanner() { this.bannerT = 0; this.e['h-banner'].setAttribute('opacity', 0); this.e['h-speech'].setAttribute('opacity', 0); this.speechT = 0; },
   speech(x, y, str, c = '#fff3d6') { this.e['h-speech'].textContent = str; this.e['h-speech'].setAttribute('fill', c); this.sp = { x, y }; this.speechT = 1.8; },
@@ -69,10 +75,11 @@ const UI = {
     if (FX.flashAmt > 0) e['h-flash'].setAttribute('fill', FX.flashCol);
     if (!p || !G.lv) return;
     const r = clamp(p.hp / p.maxhp, 0, 1);
-    this.attr('h-hp', 'width', (92 * r).toFixed(1)); this.attr('h-hp2', 'width', (92 * r).toFixed(1));
+    this.attr('h-hp', 'width', (122 * r).toFixed(1)); this.attr('h-hp2', 'width', (122 * r).toFixed(1));
     this.attr('h-hp', 'fill', r < 0.3 ? ((G.t * 6 | 0) % 2 ? '#ff3b5c' : '#ff9fb0') : '#ff3b5c');
     this.text('h-hptxt', 'HP ' + Math.max(0, Math.ceil(p.hp)) + '/' + p.maxhp);
     this.text('h-coin', String(p.coins));
+    for (let i = 0; i < this.medEls.length; i++) this.medEls[i].classList.toggle('off', i >= p.meds);
     const wid = p.weapons[p.wcur], w = WEAPONS[wid];
     this.text('h-ulttxt', '大招: ' + (p.cds.ult <= 0 ? (wid === 'lip' ? '就绪(-1金币)' : '就绪') : p.cds.ult.toFixed(1) + 's'));
     for (let i = 0; i < 2; i++) {

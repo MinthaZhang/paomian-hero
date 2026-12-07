@@ -14,17 +14,32 @@ const GRENS = {
   board: { name: '坏掉的主板', desc: '大范围麻痹 · 电击持续伤害', r: 100, dmg: 22 },
   dumb: { name: '健身房哑铃', desc: '中等范围 · 高伤害', r: 55, dmg: 150 }
 };
-const IN = { left: false, right: false, up: false, down: false, jumpHeld: false, fire: false, mouseFire: false, mouseX: 0, mouseY: 0, aimMode: 'keys', jp: false, gp: false, up_: false, sp: false, dp: false };
+const IN = { left: false, right: false, up: false, down: false, jumpHeld: false, fire: false, mouseFire: false, mouseX: 0, mouseY: 0, aimMode: 'keys', jp: false, gp: false, up_: false, sp: false, dp: false, dashp: false };
+
+// ---- 手感参数：想调跳跃 / 闪避 / 回血的手感，只改这里 ----
+const TUNE = {
+  jumpV: 455,        // 起跳速度。重力 900 → 最高约 115px（够得着最高的那层平台）
+  jumpV_nike: 495,   // 涂鸦耐克：约 136px
+  jumpCutV: 230,     // 轻点跳跃键时的最小上升速度（约 29px 的小跳，按住才是大跳）
+  dashSpd: 430,      // 闪避冲刺速度
+  dashT: 0.2,        // 冲刺时长（约 86px）
+  dashIframe: 0.22,  // 冲刺无敌时长
+  dashGap: 0.08,     // 收招间隔：没有冷却，只有这 0.08 秒不能再次起手
+  medHeal: 0.4,      // 一个回血包回复生命上限的 40%
+  medRefill: 30      // 每 30 秒自动补回 1 个回血包
+};
 
 function newPlayer() {
   return {
     x: 60, y: GROUND, vx: 0, vy: 0, w: 10, h: 22, dir: 1, face: 1, onGround: true, plat: null, coyote: 0, airT: 0, jumpCut: false, dropT: 0,
-    hp: 100, maxhp: 100, coins: 0, weapons: ['lip', 'noodle'], wcur: 0, owned: { lip: true, noodle: true, evo: false }, wlvl: { lip: 1, noodle: 1, evo: 1 },
+    hp: 150, maxhp: 150, coins: 0, weapons: ['lip', 'noodle'], wcur: 0, owned: { lip: true, noodle: true, evo: false }, wlvl: { lip: 1, noodle: 1, evo: 1 },
     ammo: { noodle: 120, evo: 320 }, ammoMax: { noodle: 120, evo: 320 },
     equip: { couple: false, nike: false, muscle: false }, eqLvl: { couple: 1, nike: 1, muscle: 1 },
     gren: 'choc', grenCount: 3, grenMax: 3, grenOwned: { choc: true, board: false, dumb: false },
+    meds: 3, medMax: 3, medT: 0,
     cds: { ult: 0, gren: 0, couple: 6, muscle: 10, muscleOn: 0 },
     inv: 0, fireT: 0, recoil: 0, aimA: 0, dive: false, root: 0, slow: 0, rev: 0, burn: 0, burnT: 0, burnDps: 0, dead: false, deadT: 0,
+    dashT: 0, dashDir: 1, dashGap: 0, dodgeFx: false, trailT: 0, trail: [],
     up: { speed: 1, magnet: 60, hpLv: 0, spdLv: 0, grenLv: 0, magLv: 0 }, stepT: 0
   };
 }
@@ -32,7 +47,12 @@ const wmul = (p, id) => 1 + 0.25 * (p.wlvl[id] - 1);
 
 function hurtPlayer(dmg, srcX, kb = 120, o = {}) {
   const p = G.p;
-  if (p.dead || p.inv > 0) return false;
+  if (p.dead) return false;
+  if (p.dashT > 0 && !o.dot) { // 闪避中：无敌
+    if (!p.dodgeFx) { p.dodgeFx = true; FX.text(p.x, p.y - 32, '闪避！', '#7afcff', 9, 0.6); }
+    return false;
+  }
+  if (p.inv > 0) return false;
   if (!o.dot) { if (p.cds.muscleOn > 0) dmg *= 0.7; }
   dmg = Math.max(1, Math.round(dmg));
   p.hp -= dmg; if (!o.dot) p.inv = 0.75;
@@ -49,9 +69,21 @@ function hurtPlayer(dmg, srcX, kb = 120, o = {}) {
   return true;
 }
 function killPlayer() {
-  const p = G.p; p.hp = 0; p.dead = true; p.deadT = 0; p.vy = -300; p.vx = -p.face * 120;
+  const p = G.p; p.hp = 0; p.dead = true; p.deadT = 0; p.vy = -300; p.vx = -p.face * 120; p.dashT = 0;
   FX.blood(p.x, p.y - 12, -p.face, 40, 260); FX.gib(p.x, p.y - 12, 8, -p.face); FX.shake(10); FX.slow(1.2); FX.flash(0.5, '#ff1030');
   AU.play('lose'); AU.music(null); G.stats.deaths++;
+}
+// ---------- 回血包：常驻 3 个，点图标 / R 键 / 触屏按钮使用 ----------
+function useMed() {
+  const p = G.p;
+  if (!p || p.dead || G.state !== 'play') return;
+  if (p.meds <= 0) { FX.text(p.x, p.y - 30, '回血包用完了', '#ff6b7f', 8, 0.8); AU.play('deny'); return; }
+  if (p.hp >= p.maxhp) { FX.text(p.x, p.y - 30, '满血，别浪费', '#ffd24a', 8, 0.8); AU.play('deny'); return; }
+  p.meds--;
+  const heal = Math.min(p.maxhp - p.hp, Math.round(p.maxhp * TUNE.medHeal));
+  p.hp += heal;
+  FX.text(p.x, p.y - 32, '+' + heal, '#5bff6a', 10, 0.9); FX.ring(p.x, p.y - 12, 4, 26, 0.3, '#5bff6a', 2); AU.play('heal');
+  for (let i = 0; i < 10; i++) FX.px(p.x + rnd(-7, 7), p.y - rnd(0, 22), 0, -70, 0.4, '#5bff6a', 2);
 }
 
 function fireWeapon(p) {
@@ -145,24 +177,38 @@ function updatePlayer(dt) {
   if (p.rev > 0) mv = -mv;
   if (p.root > 0) mv = 0;
   const maxSp = 120 * p.up.speed * (p.equip.nike ? 1.2 : 1) * (p.slow > 0 ? 0.5 : 1);
-  if (p.dive) { p.vx = p.dir * 40; p.vy = 540; }
+  // 闪避：冲刺期间无敌，无冷却（只有极短的收招间隔）；能挣脱束缚和减速
+  if (p.dashGap > 0) p.dashGap -= dt;
+  if (p.dashT > 0) {
+    p.dashT -= dt; p.vx = p.dashDir * TUNE.dashSpd; p.vy = 0; p.dir = p.dashDir;
+    p.trailT -= dt;
+    if (p.trailT <= 0) { p.trailT = 0.026; p.trail.push({ x: p.x, y: p.y, face: p.dashDir, life: 0.22, max: 0.22 }); }
+    if (p.dashT <= 0) { p.dashT = 0; p.vx = p.dashDir * maxSp; p.dashGap = TUNE.dashGap; }
+  } else if (IN.dashp && p.dashGap <= 0) {
+    p.dashDir = mv || p.face; p.dashT = TUNE.dashT; p.dashGap = 0; p.dive = false; p.root = 0; p.slow = 0;
+    p.inv = Math.max(p.inv, TUNE.dashIframe); p.dodgeFx = false; p.trailT = 0;
+    p.vx = p.dashDir * TUNE.dashSpd; p.vy = 0;
+    FX.smoke(p.x, p.y - 3, 4, '#7afcff', 6); AU.play('dash');
+  }
+  else if (p.dive) { p.vx = p.dir * 40; p.vy = 540; }
   else if (mv) { p.vx += (mv * maxSp - p.vx) * Math.min(1, dt * 16); p.dir = mv; }
   else p.vx *= Math.exp(-dt * 13);
+  for (let i = p.trail.length - 1; i >= 0; i--) { const t = p.trail[i]; t.life -= dt; if (t.life <= 0) p.trail.splice(i, 1); }
 
   // ---- 跳跃 / 下落攻击 ----
   if (p.onGround) { p.coyote = 0.1; p.airT = 0; } else { p.coyote -= dt; p.airT += dt; }
   if (IN.jp && p.coyote > 0 && p.root <= 0 && !p.dive) {
-    p.vy = -(p.equip.nike ? 372 : 335); p.coyote = 0; p.onGround = false; p.jumpCut = true; AU.play('jump');
+    p.vy = -(p.equip.nike ? TUNE.jumpV_nike : TUNE.jumpV); p.coyote = 0; p.onGround = false; p.jumpCut = true; p.dashT = 0; AU.play('jump');
     FX.smoke(p.x, p.y - 1, 2, '#8a84a8', 4);
   } else if ((IN.dp || (IN.jp && p.airT > 0.16)) && p.equip.nike && !p.dive && !p.onGround) {
-    p.dive = true; FX.text(p.x, p.y - 30, '下砸！', '#ff7a6a', 8, 0.6); AU.play('fan');
+    p.dive = true; p.dashT = 0; FX.text(p.x, p.y - 30, '下砸！', '#ff7a6a', 8, 0.6); AU.play('fan');
   }
-  if (p.jumpCut && !IN.jumpHeld && p.vy < -130) { p.vy = -130; p.jumpCut = false; }
+  if (p.jumpCut && !IN.jumpHeld && p.vy < -TUNE.jumpCutV) { p.vy = -TUNE.jumpCutV; p.jumpCut = false; }
   if (IN.down && p.onGround && p.plat && p.root <= 0) { p.dropT = 0.28; p.onGround = false; p.y += 2; }
 
   // ---- 物理 ----
   const prevY = p.y;
-  if (!p.dive) p.vy += 900 * dt;
+  if (!p.dive && p.dashT <= 0) p.vy += 900 * dt;
   if (p.vy > 620) p.vy = 620;
   p.x += p.vx * dt; p.y += p.vy * dt;
   const lv = G.lv, minX = lv.lock ? lv.arenaX + 6 : 6, maxX = lv.lock ? lv.len - 6 : lv.len - 6;
@@ -206,6 +252,10 @@ function updatePlayer(dt) {
   if (IN.sp && p.weapons.length > 1) { p.wcur = 1 - p.wcur; AU.play('ui'); FX.text(p.x, p.y - 30, WEAPONS[p.weapons[p.wcur]].name, '#ffd24a', 8, 0.7); }
 
   // ---- 装备被动 ----
+  if (p.meds < p.medMax) {
+    p.medT += dt;
+    if (p.medT >= TUNE.medRefill) { p.medT = 0; p.meds++; FX.text(p.x, p.y - 34, '回血包 +1', '#5bff6a', 8, 0.9); AU.play('pickup'); }
+  } else p.medT = 0;
   if (p.equip.couple && p.cds.couple <= 0) {
     p.cds.couple = 20 * Math.pow(0.85, p.eqLvl.couple - 1);
     const hx = clamp(p.x + p.face * rnd(70, 130), minX + 20, maxX - 20);
@@ -402,12 +452,14 @@ function drawObjs(g, cam) {
 // ---------- 绘制玩家 ----------
 function drawPlayer(g, cam) {
   const p = G.p, x = Math.round(p.x - cam), y = Math.round(p.y);
-  if (p.inv > 0 && !p.dead && (G.t * 22 | 0) % 2 === 0) return;
+  for (const t of p.trail) drawSpr(g, SPR.hero_stand, Math.round(t.x - cam), Math.round(t.y), { flip: t.face < 0, flash: true, alpha: 0.5 * (t.life / t.max) });
+  if (p.inv > 0 && !p.dead && p.dashT <= 0 && (G.t * 22 | 0) % 2 === 0) return;
   let spr = SPR.hero_stand;
   if (p.dead) { drawSpr(g, SPR.hero_jump, x, y - 4, { rot: Math.PI / 2 * p.face, flash: p.deadT < 0.15 }); return; }
   if (!p.onGround || p.dive) spr = SPR.hero_jump;
   else if (Math.abs(p.vx) > 20) spr = (Math.floor(G.t * 12) % 2) ? SPR.hero_a : SPR.hero_b;
   if (p.y > GROUND - 60) { g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - 6, GROUND, 12, 2); }
+  if (p.dashT > 0) ringPx(x, y - 12, 13 + Math.sin(G.t * 30) * 2, '#7afcff', 1);
   if (p.cds.muscleOn > 0) ringPx(x, y - 12, 14 + Math.sin(G.t * 12) * 1.5, '#7afcff', 1);
   if (p.rev > 0) ringPx(x, y - 30, 4, '#c86bff', 1);
   if (p.root > 0) { g.fillStyle = '#8a3ad0'; g.fillRect(x - 7, y - 8, 14, 2); g.fillRect(x - 6, y - 4, 12, 2); }

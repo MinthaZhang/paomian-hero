@@ -74,6 +74,18 @@ button:disabled { opacity: .45; cursor: default; }
   background: rgba(21,11,30,.8); border: .1em solid #000; cursor: pointer; font-size: .85em;
 }
 
+/* 常驻回血包 */
+#meds { position: absolute; left: 1.5%; top: 23.4%; display: none; align-items: center; gap: .3em; pointer-events: auto; }
+#meds.on { display: flex; }
+.med {
+  width: 1.7em; height: 1.7em; padding: .12em; cursor: pointer;
+  background: #150b1e; border: .1em solid #000; box-shadow: inset 0 .1em 0 rgba(255,255,255,.14);
+}
+.med svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+.med:active { transform: scale(.9); background: #3d2a66; }
+.med.off { opacity: .26; filter: grayscale(1); }
+.medk { font-size: .62em; font-weight: bold; color: #d8cfe6; text-shadow: 0 0 .25em #000, 0 0 .25em #000; pointer-events: none; }
+
 #s-card .card-num { font-size: 1.2em; color: #ff5a70; letter-spacing: .4em; }
 #s-card .card-name { font-size: 3.2em; font-weight: 900; color: #ffd24a; text-shadow: .07em .07em 0 #e8443a; margin: .15em 0; }
 #s-card .card-sub { font-size: 1em; color: #d8cfe6; }
@@ -146,7 +158,9 @@ button:disabled { opacity: .45; cursor: default; }
 .tb.sm { font-size: .8em; background: rgba(74,58,112,.62); }
 #tb-fire { right: 2.2%; bottom: 9%; width: 7.2em; height: 7.2em; font-size: 1.15em; }
 #tb-jump { right: 17%; bottom: 6%; width: 4.6em; height: 4.6em; }
+#tb-dash { right: 25.5%; bottom: 6%; width: 4.2em; height: 4.2em; background: rgba(40,170,210,.62); }
 #tb-gren { right: 3%; bottom: 36%; width: 4em; height: 4em; }
-#tb-ult { right: 13.5%; bottom: 28%; width: 4.2em; height: 4.2em; background: rgba(255,61,127,.6); }
-#tb-swap { right: 25%; bottom: 6%; width: 3.6em; height: 3.6em; }
-#tb-dive { right: 26%; bottom: 24%; width: 3.6em; height: 3.6em; display: none; }
+#tb-ult { right: 13.5%; bottom: 34%; width: 4.2em; height: 4.2em; background: rgba(255,61,127,.6); }
+#tb-swap { right: 26%; bottom: 24%; width: 3.6em; height: 3.6em; }
+#tb-dive { right: 34%; bottom: 6%; width: 3.6em; height: 3.6em; display: none; }
+#tb-med { left: 3%; bottom: 40%; width: 3.8em; height: 3.8em; background: rgba(50,170,90,.62); }

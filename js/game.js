@@ -29,13 +29,14 @@ function startLevel(idx, retry) {
   G.levelIdx = idx; const lv = G.lv = buildLevel(idx);
   clearWorld(); FX.reset(lv.len);
   const p = G.p; p.x = 50; p.y = GROUND; p.vx = p.vy = 0; p.dead = false; p.deadT = 0; p.inv = 1; p.dive = false; p.root = p.slow = p.rev = p.burn = 0;
+  p.dashT = 0; p.dashGap = 0; p.trail.length = 0; p.meds = p.medMax; p.medT = 0;
   p.hp = retry ? p.maxhp : Math.min(p.maxhp, p.hp + Math.round(p.maxhp * 0.3));
   G.cam = 0; G.hpMul = [1, 1.25, 1.5, 1.75][idx]; G.dmgMul = [1, 1.1, 1.2, 1.35][idx];
   setState('card'); UI.card(lv.data.num, lv.data.name, lv.data.sub); setMusic(lv.bgm);
   after(1.5, () => {
     const go = () => {
       setState('play');
-      if (idx === 0) UI.banner('泡面英雄，出发！', isTouch ? '摇杆移动 · 射击自动瞄准 · 跳 / 雷 / 大招 / 切' : 'A D 移动 · 鼠标或 J 射击 · 右键或 L 手雷 · F 大招 · Q 切枪', 4);
+      if (idx === 0) UI.banner('泡面英雄，出发！', isTouch ? '摇杆移动 · 射击自动瞄准 · 跳 / 闪 / 雷 / 大招 / 切' : 'A D 移动 · 鼠标或 J 射击 · Shift 闪避 · R 回血 · F 大招 · Q 切枪', 4.5);
     };
     if (lv.data.intro.length) { setState('dlg'); UI.dialog(lv.data.intro, go); } else go();
   });
@@ -89,6 +90,7 @@ function startEndless() {
 function nextWave() {
   G.wave++; const lv = G.lv; lv.lock = true; G.eb.length = 0;
   G.hpMul = 1 + G.wave * 0.12; G.dmgMul = 1 + G.wave * 0.07;
+  G.p.meds = Math.min(G.p.medMax, G.p.meds + 1);
   setState('play'); G.waveActive = true;
   if (G.wave % 5 === 0) {
     const b = spawnBoss(pick(['hdd', 'diaomao', 'cod', 'huagou']));
@@ -130,7 +132,7 @@ function updateCam(dt) {
 }
 
 // ---------- 主更新 ----------
-function clearEdges() { IN.jp = false; IN.gp = false; IN.up_ = false; IN.sp = false; IN.dp = false; }
+function clearEdges() { IN.jp = false; IN.gp = false; IN.up_ = false; IN.sp = false; IN.dp = false; IN.dashp = false; }
 function update(dt) {
   const st = G.state;
   if (st === 'pause' || st === 'shop' || st === 'dlg') { clearEdges(); return; }
@@ -213,6 +215,8 @@ function initInput() {
       case 'KeyL': IN.gp = true; break;
       case 'KeyF': case 'KeyI': IN.up_ = true; break;
       case 'KeyQ': case 'Tab': IN.sp = true; break;
+      case 'ShiftLeft': case 'ShiftRight': case 'KeyE': IN.dashp = true; break;
+      case 'KeyR': case 'KeyH': useMed(); break;
       case 'Digit1': if (G.p && G.p.weapons[0]) G.p.wcur = 0; break;
       case 'Digit2': if (G.p && G.p.weapons[1]) G.p.wcur = 1; break;
     }
@@ -227,7 +231,7 @@ function initInput() {
   wrap.addEventListener('mousedown', e => {
     AU.init(); mpos(e); IN.aimMode = 'mouse';
     if (G.state !== 'play') return;
-    if (e.button === 0) IN.mouseFire = true; else if (e.button === 2) IN.gp = true;
+    if (e.button === 0) IN.mouseFire = true; else if (e.button === 2) IN.gp = true; else if (e.button === 1) { IN.dashp = true; e.preventDefault(); }
   });
   addEventListener('mouseup', e => { if (e.button === 0) IN.mouseFire = false; });
   wrap.addEventListener('contextmenu', e => e.preventDefault());
@@ -261,6 +265,8 @@ function initTouch() {
   };
   btn('tb-fire', () => { IN.fire = true; IN.aimMode = 'auto'; }, () => { IN.fire = false; });
   btn('tb-jump', () => { IN.jp = true; IN.jumpHeld = true; }, () => { IN.jumpHeld = false; });
+  btn('tb-dash', () => { IN.dashp = true; });
+  btn('tb-med', () => { useMed(); });
   btn('tb-gren', () => { IN.gp = true; IN.aimMode = 'auto'; });
   btn('tb-ult', () => { IN.up_ = true; IN.aimMode = 'auto'; });
   btn('tb-swap', () => { IN.sp = true; });
